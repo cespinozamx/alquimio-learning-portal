@@ -377,3 +377,86 @@ Push: autorizo push de feature/phase-1-foundations a origin, sin PR, al final de
 |----|-----------|-------|
 | A-30 | Module code lives in namespaces/projects `Alquimio.Modules.{Module}.{Domain|Application|Infrastructure|Endpoints|Contracts}`; `Contracts` is the module's **published contract** (the only thing other modules may reference). Enforced by `tests/Alquimio.ArchitectureTests` | CLAUDE.md rules 2–3, doc 10 §1, ADR-001 |
 | A-31 | ADR-015's runtime default deny (fallback policy = authenticated user) is switched on in ST-1.16, together with JWT authentication; without an authentication scheme the fallback policy cannot challenge. Until then, the ST-1.10 test already fails the build for any endpoint without a named policy or explicit anonymous access | ADR-015, ST-1.16 |
+
+## 17. Iteration 14 — local tooling, story order, logging and open assumptions (recorded 2026-11-28)
+
+Context: the owner reported Docker, Azure CLI, Bicep and azd as installed. Verified on the machine: Docker 29.9.3 (Linux engine,
+8 GB), Azure CLI 2.93.0, Bicep 0.49.2, azd 1.40.0; Azure CLI and azd are **not signed in**. Seven items were then asked.
+
+Owner answer (verbatim):
+
+```
+1a, 2a, 3b, 4: A-12: 40 horas es la capacidad por persona, A-13: APPROVED, A-14: APPROVED, A-16 Si, se refiere a "Alquimio Learning Plaform", A-17: APPROVED
+```
+
+### 17.1 Decisions received
+
+| ID | Question | Status | Interpretation / consequence |
+|----|----------|--------|------------------------------|
+| D-22 | (1) Run Testcontainers integration tests locally? | **Approved: option (a)** | Testcontainers.MsSql (R-2) runs on this machine and in CI, using the official image `mcr.microsoft.com/mssql/server:2022-latest`. A-18's "CI only" limit no longer applies to Docker |
+| D-23 | (2) Story order | **Approved: option (a)** | ST-1.24 (app shell) is built right after ST-1.11, so the owner can see the portal locally (milestones H1/H2) |
+| D-24 | (3) `ILogger` in the Application layer? | **Approved: option (b)** | Application projects may reference `Microsoft.Extensions.Logging.Abstractions` (and nothing else beyond Domain). CLAUDE.md rule 2 updated; the ST-1.10 Application allowlist gains the `Microsoft.Extensions.Logging` namespace, test-first, when the first Application project lands (ST-1.11). ADR-019 applies: opaque IDs only |
+
+### 17.2 Assumptions validated
+
+| ID | Owner answer (verbatim) | Result |
+|----|-------------------------|--------|
+| A-12 | "40 horas es la capacidad por persona" | **Rejected, corrected:** 40 h/week **per person** → ≈ 120 h/week for the 2 authors + reviewer. Launch content (≈ 300–450 h) ≈ 2.5–4 weeks of editorial work; content is **off the critical path**. Docs 02 and 20 updated |
+| A-13 | "APPROVED" | Validated |
+| A-14 | "APPROVED" | Validated |
+| A-16 | "Si, se refiere a "Alquimio Learning Plaform"" | Validated |
+| A-17 | "APPROVED" | Validated: packages named in accepted documents still need explicit approval |
+
+### 17.3 Assumptions from this response
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-32 | Testcontainers tests run both locally and in CI; a missing Docker engine makes them fail (not skip) so CI cannot silently pass | D-22 |
+| A-33 | Signing in to Azure (`az login`, `azd auth login`) does not authorize deployments; provisioning still needs explicit approval per deployment | Authorization §6 |
+| A-34 | Approving D-24 approves the `Microsoft.Extensions.Logging.Abstractions` package (same 10.0.x patch line as the rest of the runtime packages), recorded in `DEPENDENCIES.md` | D-24 option (b) wording |
+
+### 17.4 Still pending
+
+| # | Item |
+|---|------|
+| 5 | Owner signs in (`! az login`, `! azd auth login`) and names the Azure subscription to use |
+| 6 | Azure scope: (a) validate only (`bicep build`, `what-if`, `azd provision --preview`) or (b) also provision dev |
+| 7 | Update `CLAUDE.md` / `DEPENDENCIES.md` environment notes that still say the tools are not installed |
+
+## 18. Iteration 15 — Azure subscription, Azure scope and local files (recorded 2026-11-28)
+
+Context: the owner signed in with `az login` and `azd auth login` (both use the same account). Verified read-only: one
+subscription visible (**Visual Studio Enterprise Subscription**, `Enabled`, default), owner role **Owner** at subscription
+scope, 6 existing resource groups not related to Alquimio. Resource providers `Microsoft.Storage`, `Sql`, `KeyVault`, `Web`
+and `OperationalInsights` were registered; `Microsoft.App` (Container Apps, ADR-009) was not. On the owner's answer "si",
+`Microsoft.App` was registered (no resources created, no cost); state `Registered`.
+
+Owner answer (verbatim):
+
+```
+1: sí, 2: a, 3: agrega a .gitignore, D-17: Essentials
+```
+
+### 18.1 Decisions received
+
+| ID | Question | Status | Interpretation / consequence |
+|----|----------|--------|------------------------------|
+| D-25 | (1) Azure subscription to use | **Approved: Visual Studio Enterprise Subscription** | Closes §17.4 item 5. The subscription ID is not recorded in the repository |
+| D-26 | (2) Azure scope for ST-1.04..06 | **Approved: option (a), validate only** | `bicep build`, `az deployment ... what-if` and `azd provision --preview` only. No resource is created; provisioning dev (option b) is asked again, expected after ST-1.24 |
+| D-27 | (3) Untracked local files | **Approved: add to `.gitignore`** | `/.vscode/` and `docs/discovery/Prompt-implementa-Fases.txt` are ignored |
+| D-17 | Auth0 plan | **Re-confirmed: Essentials** | No change from §15; already in doc 23 |
+
+### 18.2 Assumptions from this response
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-35 | "agrega a .gitignore" applies to both untracked items, so the working-notes file stays only on the owner's machine | Item 3 listed both files |
+| A-36 | Alquimio resources will live in their own resource group (for example `rg-alquimio-dev`), never in the 6 existing groups | Existing groups are not Alquimio's |
+
+### 18.3 Status of §17.4
+
+| # | Item | Status |
+|---|------|--------|
+| 5 | Sign in and name the subscription | **Done** (D-25) |
+| 6 | Azure scope | **Done** (D-26) |
+| 7 | Update environment notes | **Done** (`CLAUDE.md` environment notes) |

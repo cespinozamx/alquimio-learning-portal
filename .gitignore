@@ -444,3 +444,7 @@ appsettings.*.local.json
 secrets.json
 # The root packages/ folder holds the shared TypeScript workspaces (CLAUDE.md layout), not NuGet packages (ST-1.09).
 !/packages/*
+
+# Owner's local editor settings and working notes stay out of the repository (decision log §18, item 3).
+/.vscode/
+/docs/discovery/Prompt-implementa-Fases.txt

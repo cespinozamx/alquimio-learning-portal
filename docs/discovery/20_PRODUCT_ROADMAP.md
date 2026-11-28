@@ -2,7 +2,7 @@
 
 > Draft v0.4 · Phase 0 · [Index](README.md) · Iteration 5: Phase 1 = **11.2 ew** (bottom-up, D-15 = A: spikes SP-2/SP-3 → Phase 5, Front Door → Phase 4).
 > Re-baselined in iteration 3 from [doc 25](25_DECISION_LOG.md):
-> **2 engineers** with Claude Code + ECC at ~80 % focus (F-03, A-01), 1 designer (A-02), 2 authors + 1 reviewer at 40 h/week (F-04, A-12),
+> **2 engineers** with Claude Code + ECC at ~80 % focus (F-03, A-01), 1 designer (A-02), 2 authors + 1 reviewer at 40 h/week **each** (F-04, A-12 corrected in doc 25 §17),
 > **Lean levers applied and R0 kept (D-13)**, Next.js web in MVP + React Native (Expo) app in R2 (D-03a = B), Auth0 (D-05a = A),
 > in-browser SQL + Python labs in MVP (D-08, D-08a).
 > Effort is in **engineer-weeks (ew)**, given as ranges at ±30 % confidence. Capacity = 2 × 0.8 = **1.6 ew per calendar week**. Re-estimated at the end of Phase 1.
@@ -38,7 +38,7 @@ gantt
   P6 Mentor L1 + Learning Journey v1             :p6, after p5, 3w
   P7 Hardening & R1 launch                       :p7, after p6, 2w
   Avatar commission (off critical path)          :av, after p0, 12w
-  Launch content (editorial track, 40 h/week)    :crit, c1, after p0, 24w
+  Launch content (editorial track, 3 × 40 h/week) :c1, after p0, 24w
   section Release 2
   P8 Mentor L2/L3 (RAG) + AI translation drafts  :p8, after p7, 6w
   P9 Mobile app (React Native / Expo, shared packages) :p9, after p7, 8w
@@ -59,8 +59,8 @@ gantt
 **Interim authoring:** authors start in Phase 0/2, before Studio exists. Until Phase 3 ends they write Markdown with front-matter in a
 `content/` Git repository using the ADR-012 directive syntax, and a Phase-3 importer loads it into the Content Core.
 
-**Content capacity check:** launch content ≈ 300–450 h at 40 h/week ≈ 8–11 weeks of editorial work, which fits inside the 24-week track.
-The R0 subset (15 articles + 30 tips, ≈ 120–160 h) is ready by ≈ week 8–10 of the track.
+**Content capacity check:** launch content ≈ 300–450 h at ≈ 120 h/week (3 people × 40 h, A-12 corrected) ≈ 2.5–4 weeks of editorial work, well inside the 24-week track; content is off the critical path.
+The R0 subset (15 articles + 30 tips, ≈ 120–160 h) takes ≈ 1–1.5 weeks of editorial work (A-12 corrected).
 
 ## 3. Quality gates that apply to every phase
 
@@ -151,4 +151,4 @@ The R0 subset (15 articles + 30 tips, ≈ 120–160 h) is ready by ≈ week 8–
 | R0 (subset of R1) | 1, 3, 4 (+2 in parallel) | ≈ 23–28 ew | ≈ month 5 |
 | **R1 (Lean MVP)** | 1–7 | **≈ 45–58 ew** (P1 11.2, P2 2–3, P3 8–11, P4 4–6, P5 13–17, P6 4–6, P7 3–4) | **≈ month 8–9** |
 | R2 | 8–10 | ≈ 27–38 ew | ≈ month 12–15 |
-| Content (parallel) | — | ≈ 300–450 author/reviewer hours | 8–11 weeks at 40 h/week |
+| Content (parallel) | — | ≈ 300–450 author/reviewer hours | 2.5–4 weeks at ≈ 120 h/week |

@@ -33,7 +33,7 @@
 | Shouldly | 4.3.0 | BSD-3-Clause (verify at install) | all | Assertions (doc 18 avoids FluentAssertions' commercial licence) |
 | NSubstitute | 6.2.0 | BSD-3-Clause (verify at install) | all | Test doubles |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.15 | MIT | ST-1.09, ST-1.17 | In-memory API host (`WebApplicationFactory`) |
-| Testcontainers.MsSql | 4.17.0 | MIT | ST-1.11+ | Real SQL Server in integration tests. **Needs Docker: runs in CI, not on this machine** |
+| Testcontainers.MsSql | 4.17.0 | MIT | ST-1.11+ | Real SQL Server in integration tests (image `mcr.microsoft.com/mssql/server:2022-latest`). Runs locally and in CI (D-22) |
 | TngTech.ArchUnitNET.xUnitV3 | 0.13.5 | Apache-2.0 | ST-1.10 | Architecture/boundary tests (NFR-MNT-02) |
 | coverlet.collector | 10.1.1 | MIT | ST-1.29 | Coverage for the ≥ 80 % gate |
 
@@ -74,6 +74,7 @@
 | R-2 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
 | R-3 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
 | R-4 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
+| Microsoft.Extensions.Logging.Abstractions 10.0.x (Application layer, D-24) | 2026-11-28 | **Approved** ("3b") | 2026-11-28 |
 
 ## Installation log
 

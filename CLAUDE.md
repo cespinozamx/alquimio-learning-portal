@@ -40,7 +40,7 @@ npm run generate -w @alquimio/api-client   # after refreshing the OpenAPI snapsh
 ## Engineering rules (summary — ECC rules `common`, `csharp`, `typescript`, `react` apply in full)
 
 1. **Plan → TDD → review → verify.** Write the failing test first; name tests with the story ID (`ST-1.12_...`).
-2. **Clean Architecture per module:** Domain has no framework dependencies; Application depends only on Domain; Infrastructure implements Application ports; Endpoints are thin. No cross-module references except through published contracts (enforced by architecture tests, ST-1.10).
+2. **Clean Architecture per module:** Domain has no framework dependencies; Application depends only on Domain (plus `Microsoft.Extensions.Logging.Abstractions`, D-24); Infrastructure implements Application ports; Endpoints are thin. No cross-module references except through published contracts (enforced by architecture tests, ST-1.10).
 3. **SOLID, small files, no duplication:** shared code goes to `BuildingBlocks` only when two modules need it.
 4. **Default deny:** every endpoint declares an authorization policy (ADR-015).
 5. **No secrets in code, config or chat.** Key Vault + Managed Identity only (doc 12).
@@ -82,4 +82,6 @@ npm run generate -w @alquimio/api-client   # after refreshing the OpenAPI snapsh
 - Node: minimum Node 24 LTS (this machine has Node 26 / npm 12).
 - `.editorconfig` `:warning` rules become build errors (warnings-as-errors + `EnforceCodeStyleInBuild`), by design.
 - npm on this machine goes through a corporate proxy; with `allow-remote=none`, installs need `--registry=<upstream feed>` on the command (decision log P-07). Never commit registry URLs (`.npmrc` omits them from the lockfile).
-- Not installed locally: Docker (Testcontainers integration tests run in CI), Azure CLI / azd / Bicep, pnpm, gh, Python.
+- Installed locally: Docker (Testcontainers integration tests run here and in CI, D-22), Azure CLI, Bicep, azd. Signed in to the
+  Azure subscription named in D-25; signing in does not authorize deployments (A-33). Azure scope is validate-only (D-26).
+- Not installed locally: pnpm, gh, Python.

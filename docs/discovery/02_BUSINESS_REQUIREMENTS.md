@@ -5,7 +5,7 @@
 ## 1. Business context
 
 Alquimio Learning Platform (domain `alquimio.net`) is a greenfield product with no existing content (Q-03). Team: **2 engineers** (F-03), 1 designer,
-2 authors and 1 content reviewer at 40 h/week (Q-01, Q-13, F-04). Budget ceiling: USD 500–1,000/month (Q-12). Audience baseline: 500 users (Q-05).
+2 authors and 1 content reviewer at 40 h/week each (Q-01, Q-13, F-04, A-12). Budget ceiling: USD 500–1,000/month (Q-12). Audience baseline: 500 users (Q-05).
 Business model: **free with registration (D-01 approved)**. All answers are in [doc 25](25_DECISION_LOG.md).
 
 ## 2. Business requirements
