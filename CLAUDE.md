@@ -29,7 +29,12 @@ dotnet build Alquimio.slnx -c Release      # must pass with 0 warnings (warnings
 dotnet test --solution Alquimio.slnx       # Microsoft.Testing.Platform runner (global.json "test.runner"), xUnit v3
 dotnet list Alquimio.slnx package --vulnerable --include-transitive
 ```
-Web commands are added with ST-1.03.
+Web (npm workspaces, from the root; see `apps/web/README.md`):
+
+```bash
+npm install && npm run lint && npm run typecheck && npm run test && npm run format:check
+npm audit
+```
 
 ## Engineering rules (summary — ECC rules `common`, `csharp`, `typescript`, `react` apply in full)
 
@@ -75,4 +80,5 @@ Web commands are added with ST-1.03.
 - Windows; Git Bash + PowerShell. .NET SDK: `global.json` requires 10.0.404 or a later 10.0 feature band (`rollForward: latestFeature`).
 - Node: minimum Node 24 LTS (this machine has Node 26 / npm 12).
 - `.editorconfig` `:warning` rules become build errors (warnings-as-errors + `EnforceCodeStyleInBuild`), by design.
+- npm on this machine goes through a corporate proxy; with `allow-remote=none`, installs need `--registry=<upstream feed>` on the command (decision log P-07). Never commit registry URLs (`.npmrc` omits them from the lockfile).
 - Not installed locally: Docker (Testcontainers integration tests run in CI), Azure CLI / azd / Bicep, pnpm, gh, Python.

@@ -18,13 +18,16 @@ Phase 1 — Foundations & Walking Skeleton (in progress). See [`docs/engineering
 ## Prerequisites
 
 - .NET SDK 10.0.404 or a later 10.0 feature band (see `global.json`)
-- Node.js 24+ and npm (web app, from ST-1.03)
+- Node.js 24+ and npm (web app; npm workspaces)
 
 ## Build
 
 ```bash
 dotnet build Alquimio.slnx -c Release
 dotnet test --solution Alquimio.slnx
+
+npm install
+npm run lint && npm run typecheck && npm run test
 ```
 
 ## License

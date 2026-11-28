@@ -1,0 +1,13 @@
+# Prettier covers the TypeScript workspaces only (ST-1.03). .NET code follows .editorconfig; docs are hand-formatted.
+docs/
+src/
+tests/
+infra/
+**/*.md
+package-lock.json
+**/.next/
+**/coverage/
+**/node_modules/
+**/bin/
+**/obj/
+TestResults/

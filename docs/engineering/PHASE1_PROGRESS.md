@@ -75,3 +75,34 @@ Not measured yet: `coverlet.collector` does not work under MTP. An MTP coverage 
 ### Pending decisions (owner)
 
 D-17 (Auth0 plan), D-18 (bot protection), **D-20** (key ordering on Azure SQL, needed before ST-1.11), push authorization.
+
+## Report 3 — 2026-11-28 (ST-1.03 closed)
+
+### Stories
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.03 | Web baseline | **Done** | npm workspaces root (`package.json`, `.npmrc`, `tsconfig.base.json`, Prettier); `apps/web` with strict TypeScript, ESLint (Next.js core-web-vitals + TypeScript + i18n rules), Vitest + Testing Library. Sample component `SkipLink` (WCAG 2.4.1). Backlog wording said pnpm; npm workspaces per R-4 |
+| ST-1.09 | API host skeleton | **Next** | Needs R-1 packages (approved) |
+
+**Phase 1 progress:** ≈ **10 %** (ST-1.01 2 d + ST-1.02 1 d + ST-1.03 1 d + 70 % of SP-1 2 d ≈ 5.4 of 56 engineer-days).
+
+### Quality control
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build` 0 warnings/0 errors (unchanged); `npm run typecheck` exit 0 |
+| 2. Tests | `npm run test` → **13/13 passed** (written first: RED on missing component and missing rules, then GREEN); `dotnet test` 4/4. Acceptance proof: ESLint CLI on `<h1>Hola</h1>` and `alt="Logo"` exits 1 |
+| 3. Code review | `ecc:typescript-reviewer` (also React/a11y): **REQUEST CHANGES** → fixed. The i18n selector missed `{'x'}`, template literals, ternaries and concatenations in attributes and ternaries/fallbacks in children; 4 selectors now, pinned by 8 new tests. Also `testTimeout` 30 s, explicit `overrideConfigFile`, `ReactElement` return type |
+| 4. Vulnerabilities | `npm audit` → **0 vulnerabilities** (457 packages). Lockfile has no registry URLs or credentials |
+| 5. Documentation | `apps/web/README.md`, `CLAUDE.md` (web commands, npm proxy note), `README.md`, `DEPENDENCIES.md` (installation log, npm finding), decision log §12 (P-07, P-08, P-09) |
+
+### Carried to ST-1.24
+
+- `.skip-link` CSS (visible on focus) and `tabIndex={-1}` on the main-content target.
+- Next's `no-html-link-for-pages` prints "Pages directory cannot be found" (console notice, not a lint warning); configure it when `src/app` exists.
+- Known i18n lint limits: ternaries nested more than one level; `createElement` in `.ts` files.
+
+### Pending decisions (owner)
+
+D-17, D-18, D-20 (before ST-1.11), push authorization.

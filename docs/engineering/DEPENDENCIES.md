@@ -81,6 +81,9 @@
 |---|---|---|---|---|---|
 | 2026-11-28 | ST-1.02 | xunit.v3 | 4.0.3 | Apache-2.0 | Version unchanged from R-2 |
 | 2026-11-28 | ST-1.02 | Shouldly | 4.3.0 | BSD-3-Clause (confirmed, A-20) | Version unchanged from R-2 |
+| 2026-11-28 | ST-1.03 | prettier, typescript (root) | 3.10.1, 6.0.3 | MIT, Apache-2.0 | Versions unchanged from R-3 |
+| 2026-11-28 | ST-1.03 | react, react-dom, next (`apps/web`) | 19.3.1, 19.3.1, 16.4.6 | MIT | `next` installed earlier than ST-1.24: `eslint-config-next` loads its parser from `next` |
+| 2026-11-28 | ST-1.03 | eslint, eslint-config-next, vitest, @vitejs/plugin-react, jsdom, @testing-library/react, @testing-library/jest-dom, @types/react, @types/node (`apps/web`, dev) | as in R-3 | MIT | Versions unchanged from R-3. Peer `@testing-library/dom` is installed by npm automatically (transitive). `npm audit`: 0 vulnerabilities (457 packages) |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.
@@ -89,3 +92,8 @@ Consequences for the approved R-2 list (no new package added):
 - `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are VSTest-only and **not installed**. Visual Studio 2022 17.14+ and Rider run MTP tests natively.
 - `coverlet.collector` is a VSTest data collector and **does not work under MTP**. Coverage for the ≥ 80 % gate (ST-1.29) will need an
   MTP coverage extension (for example `coverlet.MTP` or `Microsoft.Testing.Extensions.CodeCoverage`). This will be requested as **R-5** before ST-1.29.
+
+**Finding (ST-1.03): npm install path on this machine.** The local npm proxy redirects tarballs to another host, and npm 12 refuses them
+(`allow-remote=none`, `EALLOWREMOTE`). Packages are installed with `--registry=<upstream feed>` on the command (owner authorization P-07,
+decision log §12); integrity hashes matched. The project `.npmrc` sets `omit-lockfile-registry-resolved=true`, so `package-lock.json`
+holds no registry URLs and CI resolves from the public npm registry.
