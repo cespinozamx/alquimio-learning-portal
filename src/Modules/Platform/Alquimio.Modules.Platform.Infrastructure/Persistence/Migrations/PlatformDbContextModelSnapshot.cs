@@ -23,6 +23,65 @@ namespace Alquimio.Modules.Platform.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Alquimio.BuildingBlocks.Persistence.Auditing.AuditEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AfterJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("TargetId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "OccurredAt")
+                        .HasDatabaseName("IX_AuditEvent_Actor");
+
+                    b.HasIndex("TargetType", "TargetId", "OccurredAt")
+                        .HasDatabaseName("IX_AuditEvent_Target");
+
+                    b.ToTable("AuditEvent", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_AuditEvent_AfterJson", "ISJSON([AfterJson]) = 1");
+
+                            t.HasCheckConstraint("CK_AuditEvent_BeforeJson", "ISJSON([BeforeJson]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("Alquimio.BuildingBlocks.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -89,65 +148,6 @@ namespace Alquimio.Modules.Platform.Infrastructure.Persistence.Migrations
                     b.HasKey("MessageId", "Handler");
 
                     b.ToTable("ProcessedMessage", "platform");
-                });
-
-            modelBuilder.Entity("Alquimio.Modules.Platform.Domain.Auditing.AuditEvent", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(64)");
-
-                    b.Property<Guid?>("ActorId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("AfterJson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("BeforeJson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CorrelationId")
-                        .HasMaxLength(64)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(64)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasPrecision(3)
-                        .HasColumnType("datetimeoffset(3)");
-
-                    b.Property<string>("TargetId")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("TargetType")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ActorId", "OccurredAt")
-                        .HasDatabaseName("IX_AuditEvent_Actor");
-
-                    b.HasIndex("TargetType", "TargetId", "OccurredAt")
-                        .HasDatabaseName("IX_AuditEvent_Target");
-
-                    b.ToTable("AuditEvent", "platform", t =>
-                        {
-                            t.HasCheckConstraint("CK_AuditEvent_AfterJson", "ISJSON([AfterJson]) = 1");
-
-                            t.HasCheckConstraint("CK_AuditEvent_BeforeJson", "ISJSON([BeforeJson]) = 1");
-                        });
                 });
 
             modelBuilder.Entity("Alquimio.Modules.Platform.Domain.FeatureFlags.FeatureFlag", b =>

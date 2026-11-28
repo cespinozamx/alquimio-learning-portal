@@ -17,6 +17,6 @@ public sealed class PlatformModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
-        // No endpoints yet: the audit viewer arrives with ST-1.12.
+        // No endpoints yet. The audit viewer (FR-PLT-05, `GET /api/v1/admin/audit`) needs the PlatformAdmin + MFA policy (ST-1.17).
     }
 }

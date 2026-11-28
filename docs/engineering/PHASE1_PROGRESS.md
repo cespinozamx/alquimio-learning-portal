@@ -209,3 +209,23 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 | 3. Code review | `ecc:react-reviewer`: **APPROVE**; H1, M2, M5, L1, L3 fixed; M3 accepted (A-46); M4 → ST-1.18, L2 → ST-1.19, L4 → ST-1.26 (decision log §21.2) |
 | 4. Vulnerabilities | `npm audit`: 0 vulnerabilities (re-run after a transient rate limit of the corporate feed) |
 | 5. Documentation | `apps/web/README.md` (routing, themes, commands), decision log §20-21, `DEPENDENCIES.md` installation log. Finding: `.prettierignore` had hidden all TypeScript sources from Prettier since ST-1.03; fixed |
+
+## Report 9 — 2026-11-28 (ST-1.12 closed)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.12 | Append-only audit log | **Done** (persistence level; admin actions are wired in ST-1.19/20/21/28) | Role `alquimio_app` and grants in the `AppRoleGrants` migrations (iam, platform): DML on module schemas, no DDL, no migration-history changes, `platform.AuditEvent` INSERT/SELECT only (T-07). `AuditEvent` shared in `BuildingBlocks.Persistence.Auditing` (A-48); `AddAuditEvent` stages the row in the module's own `SaveChanges` (one transaction); W3C trace id as correlation; ADR-019 guard (A-49) |
+
+**Phase 1 progress:** ≈ **26 %** (≈ 14.3 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build -c Release` 0 warnings, 0 errors |
+| 2. Tests | `dotnet test --solution Alquimio.slnx` → **124/124**, including 66 SQL Server integration tests. Grant tests run as a database user that is only a member of the role (`EXECUTE AS`, unpooled). RED first (compile), then mutations: removing the DENYs fails exactly the 5 tamper/history tests; disabling the ADR-019 guard fails its 2 tests |
+| 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** → fixed H1, H2, M4, M5, M7, L9, L10; H3 recorded; M6 owner choice; L11 → ST-1.29; L12 → ST-1.05/06 (decision log §22.1) |
+| 4. Vulnerabilities | no new packages |
+| 5. Documentation | READMEs of `Alquimio.BuildingBlocks.Persistence`, `src/Modules/Platform`, `src/Modules/Iam`; decision log §22 (A-47..A-51) |
+
+### Pending decisions (owner)
+
+- M6: keep the audit table in `platform` (current, doc 15) or move it to its own `audit` schema.

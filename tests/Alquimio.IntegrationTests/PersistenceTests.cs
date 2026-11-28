@@ -1,8 +1,8 @@
 using Alquimio.BuildingBlocks.Identifiers;
+using Alquimio.BuildingBlocks.Persistence.Auditing;
 using Alquimio.BuildingBlocks.Persistence.Outbox;
 using Alquimio.IntegrationTests.Infrastructure;
 using Alquimio.Modules.Iam.Domain.Users;
-using Alquimio.Modules.Platform.Domain.Auditing;
 using Microsoft.EntityFrameworkCore;
 
 namespace Alquimio.IntegrationTests;

@@ -1,7 +1,7 @@
 using Alquimio.BuildingBlocks.Persistence;
+using Alquimio.BuildingBlocks.Persistence.Auditing;
 using Alquimio.BuildingBlocks.Persistence.ModelBuilding;
 using Alquimio.BuildingBlocks.Persistence.Outbox;
-using Alquimio.Modules.Platform.Domain.Auditing;
 using Alquimio.Modules.Platform.Domain.FeatureFlags;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,21 +27,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.AddOutboxTables();
-
-        modelBuilder.Entity<AuditEvent>(audit =>
-        {
-            audit.ToTable(nameof(AuditEvent));
-            audit.HasKey(e => e.Id);
-            audit.Property(e => e.Id).UseIdentityColumn();
-            audit.Property(e => e.Action).HasMaxLength(AuditEvent.ActionMaxLength).IsUnicode(false);
-            audit.Property(e => e.TargetType).HasMaxLength(AuditEvent.TargetTypeMaxLength).IsUnicode(false);
-            audit.Property(e => e.TargetId).HasMaxLength(AuditEvent.TargetIdMaxLength);
-            audit.HasJsonText(e => e.BeforeJson);
-            audit.HasJsonText(e => e.AfterJson);
-            audit.Property(e => e.CorrelationId).HasMaxLength(AuditEvent.CorrelationIdMaxLength).IsUnicode(false);
-            audit.HasIndex(e => new { e.TargetType, e.TargetId, e.OccurredAt }).HasDatabaseName("IX_AuditEvent_Target");
-            audit.HasIndex(e => new { e.ActorId, e.OccurredAt }).HasDatabaseName("IX_AuditEvent_Actor");
-        });
+        modelBuilder.AddAuditTable();
 
         modelBuilder.Entity<FeatureFlag>(flag =>
         {

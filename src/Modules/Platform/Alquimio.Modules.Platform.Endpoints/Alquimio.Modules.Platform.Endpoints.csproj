@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Platform endpoints and composition root (PlatformModule). HTTP endpoints arrive with ST-1.12+ (audit viewer). -->
+  <!-- Platform endpoints and composition root (PlatformModule). HTTP endpoints arrive with ST-1.17+ (audit viewer, feature flags). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>

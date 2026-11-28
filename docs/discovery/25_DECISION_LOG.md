@@ -547,3 +547,39 @@ No owner question was needed; these assumptions follow accepted documents and ar
 | ID | Assumption | Basis |
 |----|-----------|-------|
 | A-46 | The footer copyright year is computed at build time; static pages refresh it on each deploy | Review M3, ADR-013 |
+
+## 22. Iteration 19 — ST-1.12 append-only audit log (recorded 2026-11-28)
+
+Owner answer (verbatim):
+
+```
+confirmo que puedas continuar
+```
+
+Interpreted as approval to start ST-1.12 and then ST-1.13 (D-23 order). No owner question was needed; these assumptions follow
+accepted documents and are flagged for review.
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-47 | The application SQL user gets its rights only through the database role `alquimio_app`, created by the module migrations: DML on each module schema, no DDL, no changes to `__EFMigrationsHistory`, and `DENY UPDATE, DELETE` on `platform.AuditEvent`. Deployment (ST-1.05/06) adds the API managed identity to this role **only**; migrations run as a separate privileged identity | Doc 12 §1 (least privilege), doc 15 §1, T-07 |
+| A-48 | `AuditEvent` moves from `Platform.Domain` to `BuildingBlocks.Persistence.Auditing` (file moved, logic unchanged), like the outbox: each module context maps `platform.AuditEvent` with `excludeFromMigrations: true` and stages the row with `AddAuditEvent` before `SaveChanges`, so a change and its audit row commit in **one transaction** without a cross-context transaction. Platform owns the migration | NFR-AUD-01, ADR-016 pattern, CLAUDE.md rule 3 (Iam and Platform both need it) |
+| A-49 | ADR-019 is enforced in code, not only documented: a target id, key or before/after value containing `@` or longer than 64 characters is rejected, and the error never echoes the value | ADR-019, review M4 |
+| A-50 | `iam.Consent` stays writable by the application role (not append-only by grant): its retention is "account lifetime + 3 years" (ADR-019), so a retention job must delete rows; T-16 is covered by an audit event per change | ADR-019 table, T-16 |
+| A-51 | The audit log's ≥ 1-year retention purge (NFR-AUD-01) will run as a privileged job, never as the application role | NFR-AUD-01, T-07 |
+
+### 22.1 Review findings (ecc:csharp-reviewer, verdict REQUEST CHANGES → fixed)
+
+| Finding | Action |
+|---|---|
+| H1 — the rollback test could pass if EF sent the failing audit insert first | **Fixed:** a second test fails the *profile* insert (duplicate external subject) and asserts the audit row is absent; between them both statement orders are covered |
+| H2 — EF's own SQL was never run under the application role | **Fixed:** an EF context on an impersonated, unpooled session saves three audit events in one `SaveChanges` and reads them back |
+| H3 — no production caller writes audit rows on admin actions yet | **Recorded:** acceptance is met at the persistence level (mechanism + grants); each admin action is wired and asserted in its story: ST-1.19 consent, ST-1.20 data-subject requests, ST-1.21 role changes, ST-1.28 feature flags |
+| M4 — ADR-019 only documented | **Fixed:** A-49 guard + tests (mutation run fails them) |
+| M5 — DDL/TRUNCATE tests asserted only "some error" | **Fixed:** exact error numbers (229, 262, 1088, 3701) |
+| M7 — Iam's copy of the audit mapping could drift from Platform's | **Fixed:** a test compares both models' columns, types and nullability |
+| L9 — identifiers interpolated into DDL unescaped | **Fixed:** only letters, digits and underscores accepted |
+| L10 — probe user created lazily, could race | **Fixed:** created once in the fixture |
+| M6 — a table-level DENY is lost if a future migration recreates the table, and a later column GRANT overrides it | **Open, owner choice:** keep `platform.AuditEvent` (doc 15) with the mutation-tested grant tests as the safety net, or move it to its own schema (`audit`, SELECT/INSERT only), which changes doc 15 |
+| L11 — the app role can insert forged `OccurredAt`/`ActorId` (append-only ≠ tamper-proof) | **Deferred** to the Phase 1 gate review (ST-1.29): option of a server-side default/check or a hash chain |
+| L12 — db_owner/db_ddladmin membership would bypass the grants | **To ST-1.05/06:** a deployment check that the API identity is only in `alquimio_app` |
+| L8 — CRLF in generated snapshots | `.gitattributes` normalizes to LF on commit |

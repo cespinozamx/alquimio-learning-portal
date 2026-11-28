@@ -1,4 +1,5 @@
 using Alquimio.BuildingBlocks.Persistence;
+using Alquimio.BuildingBlocks.Persistence.Auditing;
 using Alquimio.BuildingBlocks.Persistence.ModelBuilding;
 using Alquimio.Modules.Iam.Domain.Consents;
 using Alquimio.Modules.Iam.Domain.DataSubjectRequests;
@@ -32,6 +33,9 @@ public sealed class IamDbContext(DbContextOptions<IamDbContext> options) : DbCon
         modelBuilder.ApplyConfiguration(new RoleAssignmentConfiguration());
         modelBuilder.ApplyConfiguration(new ConsentConfiguration());
         modelBuilder.ApplyConfiguration(new DataSubjectRequestConfiguration());
+
+        // ST-1.12: role, consent and request changes are audited in the same transaction; platform owns the table.
+        modelBuilder.AddAuditTable(excludeFromMigrations: true);
     }
 }
 

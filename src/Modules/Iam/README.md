@@ -6,7 +6,7 @@ this module owns everything the platform stores about a user.
 | Project | Contents |
 |---|---|
 | `Alquimio.Modules.Iam.Domain` | `UserProfile` (D-28 lifecycle `PendingAttestation → Active → Erased`), `RoleAssignment`, `Consent`, `DataSubjectRequest` |
-| `Alquimio.Modules.Iam.Infrastructure` | `IamDbContext` (schema `iam`), EF configurations with the doc 15 §3 constraints, migrations |
+| `Alquimio.Modules.Iam.Infrastructure` | `IamDbContext` (schema `iam`), EF configurations with the doc 15 §3 constraints, migrations (including the application-role grants, ST-1.12). It also maps `platform.AuditEvent`, excluded from its migrations, to audit role, consent and request changes in the same transaction |
 | `Alquimio.Modules.Iam.Endpoints` | `IamModule` (composition root). HTTP endpoints arrive with ST-1.16..ST-1.21 under `/api/v1/iam` |
 
 ## Public contracts

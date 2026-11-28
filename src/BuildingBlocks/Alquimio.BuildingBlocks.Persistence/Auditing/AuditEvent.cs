@@ -1,8 +1,9 @@
-namespace Alquimio.Modules.Platform.Domain.Auditing;
+namespace Alquimio.BuildingBlocks.Persistence.Auditing;
 
 /// <summary>
-/// An append-only audit record (NFR-AUD-01, ADR-019): opaque IDs only, never personal data. The application SQL user
-/// may only INSERT and SELECT this table (grant test in ST-1.12).
+/// An append-only audit record in <c>platform.AuditEvent</c> (NFR-AUD-01, ADR-019): opaque IDs only, never personal data.
+/// The application role may only INSERT and SELECT it (T-07). Shared like the outbox, so every module context can map it
+/// and audit a change in the same transaction (ST-1.12); the platform context owns its migration.
 /// </summary>
 public sealed class AuditEvent
 {
