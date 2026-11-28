@@ -26,8 +26,8 @@ Branch: `feature/phase-1-foundations`. Progress and evidence: `docs/engineering/
 
 ```bash
 dotnet build Alquimio.slnx -c Release      # must pass with 0 warnings (warnings are errors)
-dotnet test Alquimio.slnx                  # available once test dependencies are approved
-dotnet list package --vulnerable --include-transitive
+dotnet test --solution Alquimio.slnx       # Microsoft.Testing.Platform runner (global.json "test.runner"), xUnit v3
+dotnet list Alquimio.slnx package --vulnerable --include-transitive
 ```
 Web commands are added with ST-1.03.
 

@@ -24,6 +24,7 @@ Phase 1 — Foundations & Walking Skeleton (in progress). See [`docs/engineering
 
 ```bash
 dotnet build Alquimio.slnx -c Release
+dotnet test --solution Alquimio.slnx
 ```
 
 ## License

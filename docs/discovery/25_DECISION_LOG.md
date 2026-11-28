@@ -266,3 +266,37 @@ Current MVP estimate: 40–53 ew (2-engineer plan) + in-browser labs 5–7 ew (D
 | **D-17** | Auth0 plan | Free (no MFA factors, 1 tenant) · **Essentials ≈ USD 35/month** (MFA factors, 3 tenants) · Professional ≈ USD 240/month | **Essentials** | `docs/spikes/SP-1-auth0-plan.md` |
 | **D-18** | Sign-up bot protection (FR-PLT-10), not available from Auth0 below Enterprise | (a) free CAPTCHA service (new external service); (b) Front Door Premium WAF bot rules (high cost); (c) rate limiting + Auth0 brute-force/IP throttling only in the MVP | **(a)** | SP-1 |
 | **D-19** | Dependency requests R-1 … R-4 (runtime, test, web packages; npm workspaces instead of pnpm; Azure CLI/Bicep/azd tooling; JSON authorization matrix) | Approve all / approve some / reject | **Approve all** | `docs/engineering/DEPENDENCIES.md` |
+
+## 11. Iteration 8 — dependency requests approved (recorded 2026-11-28)
+
+### 11.1 Decisions received
+
+| ID | Owner answer (verbatim) | Status | Interpretation / consequence |
+|----|-------------------------|--------|------------------------------|
+| D-19 | "R-1, R-2, R-3 y R-4: APPROVED" | **Approved (all)** | Every package in R-1 (runtime NuGet), R-2 (test NuGet) and R-3 (npm) may be added at the listed versions, pinned centrally. R-4 is approved as proposed (see 11.2) |
+
+### 11.2 Decisions modified by D-19 (through the R-4 deviations)
+
+| Previous decision | New decision | Source |
+|-------------------|--------------|--------|
+| Docs 17/21: pnpm workspaces | **npm workspaces** | R-4 |
+| ADR-015: authorization matrix in YAML | **`tests/authz-matrix.json`** (same content; test-fixture format only, ADR intent unchanged) | R-4 |
+| TypeScript version not fixed | **TypeScript 6.0.3** (not 7.x) | R-3 |
+
+### 11.3 Assumptions
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-18 | Approving R-4 approves **using** Azure CLI / Bicep / azd / Docker; the owner installs them on the machine (Claude does not install system software). Until then, Bicep lint/what-if and Testcontainers tests run in CI only. Deploying to Azure still needs separate approval | R-4 wording ("Install on the engineering machines") + authorization §6 |
+| A-19 | Versions may move to a newer **patch** of the same major.minor at install time (security fixes), recorded in `DEPENDENCIES.md`; any minor/major change is requested again | Approval was for the listed versions |
+| A-20 | Shouldly and NSubstitute licences are confirmed from the package metadata at install time; if not permissive, the package is not added and the owner is asked | R-2 note "verify at install" |
+
+### 11.4 Still pending
+
+D-17 (Auth0 plan), D-18 (sign-up bot protection), push authorization for `feature/phase-1-foundations`, and assumptions A-12, A-13, A-14, A-16, A-17.
+
+### 11.5 New decision raised during ST-1.02
+
+| ID | Decision | Options | Recommendation | Source |
+|----|----------|---------|----------------|--------|
+| **D-20** | Key ordering on Azure SQL. Doc 15 §1 says UUIDv7 keys "avoid index fragmentation", but SQL Server sorts `uniqueidentifier` by its **last** 6 bytes first, while a .NET UUIDv7 puts its timestamp in the first bytes. Stored as-is, inserts land in random index positions, like `Guid.NewGuid()` | (a) generator that writes the timestamp in SQL Server's sort order (like EF Core's `SequentialGuidValueGenerator`); the ID stays application-generated, no new dependency, but it is no longer a strict RFC UUIDv7 · (b) keep UUIDv7 and accept fragmentation at MVP scale (fill factor + index maintenance) · (c) keep UUIDv7 with a non-clustered PK and a clustered `bigint identity` | **(a)**, behind the existing `IIdGenerator` port, plus correcting the wording in doc 15 §1. Needed before ST-1.11 (first migration) | `ecc:csharp-reviewer` review of ST-1.02 |

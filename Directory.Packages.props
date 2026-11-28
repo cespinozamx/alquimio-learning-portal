@@ -8,7 +8,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+  <!-- R-2: test packages (approved 2026-11-28, decision log §11). Test projects only, never shipped. -->
   <ItemGroup>
-    <!-- No packages yet: awaiting dependency approval (docs/engineering/DEPENDENCIES.md). -->
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 </Project>

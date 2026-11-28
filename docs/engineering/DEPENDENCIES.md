@@ -70,7 +70,22 @@
 
 | Request | Requested | Decision | Date |
 |---|---|---|---|
-| R-1 | 2026-11-27 | Pending | — |
-| R-2 | 2026-11-27 | Pending | — |
-| R-3 | 2026-11-27 | Pending | — |
-| R-4 | 2026-11-27 | Pending | — |
+| R-1 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
+| R-2 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
+| R-3 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
+| R-4 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
+
+## Installation log
+
+| Date | Story | Package | Version | Licence (from nuspec) | Note |
+|---|---|---|---|---|---|
+| 2026-11-28 | ST-1.02 | xunit.v3 | 4.0.3 | Apache-2.0 | Version unchanged from R-2 |
+| 2026-11-28 | ST-1.02 | Shouldly | 4.3.0 | BSD-3-Clause (confirmed, A-20) | Version unchanged from R-2 |
+
+**Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
+VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.
+Consequences for the approved R-2 list (no new package added):
+
+- `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are VSTest-only and **not installed**. Visual Studio 2022 17.14+ and Rider run MTP tests natively.
+- `coverlet.collector` is a VSTest data collector and **does not work under MTP**. Coverage for the ≥ 80 % gate (ST-1.29) will need an
+  MTP coverage extension (for example `coverlet.MTP` or `Microsoft.Testing.Extensions.CodeCoverage`). This will be requested as **R-5** before ST-1.29.

@@ -46,3 +46,32 @@ Not available: there are no tests yet (see step 2).
 | No Docker on this machine | SQL integration tests (Testcontainers) will run only in CI. Docker Desktop is optional (R-4) |
 | No Azure CLI/Bicep locally | IaC stories (ST-1.04..06) cannot be validated until the tooling is approved and installed |
 | Auth0 plan cost | ≈ USD 35/month not yet in doc 23 (pending D-17) |
+
+## Report 2 — 2026-11-28 (ST-1.02 closed)
+
+### Stories
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.02 | .NET baseline | **Done** | `tests/Alquimio.BuildingBlocks.Tests` (xUnit v3 + Shouldly, approved in R-2) runs 4 tests on `Identifiers.UuidV7IdGenerator` (written test-first: RED on a missing type, then GREEN). `global.json` selects Microsoft.Testing.Platform. CA1707 is relaxed for `tests/` so story IDs fit in test names |
+| ST-1.03 | Web baseline | **Next** | Unblocked by R-3/R-4 (npm workspaces) |
+
+**Phase 1 progress:** ≈ **8 %** (ST-1.01 2 d + ST-1.02 1 d + 70 % of SP-1 2 d ≈ 4.4 of 56 engineer-days).
+
+### Quality control
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build Alquimio.slnx -c Release` → **0 warnings, 0 errors** |
+| 2. Tests | `dotnet test --solution Alquimio.slnx -c Release` → **4/4 passed**. Mutation check: when the generator ignored `TimeProvider`, the timestamp test failed (1 failed / 3 passed); the code was then restored |
+| 3. Code review | `ecc:csharp-reviewer`: **APPROVE**, 0 critical/high. Low findings fixed: millisecond-ordering wording in the XML docs, a test comment on `Guid.ToString` byte order, `.editorconfig` glob `[tests/**/*.cs]`. Medium finding (doc 15 §1 UUIDv7/SQL Server ordering) raised as **D-20** |
+| 4. Vulnerabilities | `dotnet list Alquimio.slnx package --vulnerable --include-transitive` → **no vulnerable packages** in the 3 projects. Licences confirmed from nuspec: xunit.v3 Apache-2.0, Shouldly BSD-3-Clause |
+| 5. Documentation | `CLAUDE.md`/`README.md` commands, BuildingBlocks README (public contracts), `DEPENDENCIES.md` (installation log, MTP finding), decision log §11 |
+
+### Coverage
+
+Not measured yet: `coverlet.collector` does not work under MTP. An MTP coverage extension will be requested as R-5 before ST-1.29.
+
+### Pending decisions (owner)
+
+D-17 (Auth0 plan), D-18 (bot protection), **D-20** (key ordering on Azure SQL, needed before ST-1.11), push authorization.

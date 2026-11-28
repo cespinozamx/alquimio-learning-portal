@@ -5,4 +5,7 @@
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks/Alquimio.BuildingBlocks.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Alquimio.BuildingBlocks.Tests/Alquimio.BuildingBlocks.Tests.csproj" />
+  </Folder>
 </Solution>
