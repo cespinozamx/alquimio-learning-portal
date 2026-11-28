@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ASP.NET Core contracts shared by module Endpoints projects (ST-1.09). Kept apart from Alquimio.BuildingBlocks so
+    Domain/Application layers never take a framework dependency (CLAUDE.md rule 2).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

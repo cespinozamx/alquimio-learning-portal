@@ -1,9 +1,31 @@
-// Alquimio Learning Platform - Platform API host (modular monolith, ADR-001).
-// Module registration, Problem Details, OpenAPI, health checks and rate limiting arrive in ST-1.09,
-// test-first, once the test dependencies are approved (docs/engineering/DEPENDENCIES.md).
+// Alquimio Learning Platform - Platform API host (modular monolith, ADR-001; pipeline ST-1.09).
+using Alquimio.Api.Hosting;
+using Alquimio.BuildingBlocks.Web.Modules;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddApiForwardedHeaders(builder.Configuration);
+builder.Services.AddApiLocalization();
+builder.Services.AddApiProblemDetails();
+builder.Services.AddApiRateLimiting(builder.Configuration);
+builder.Services.AddApiOpenApi();
+builder.Services.AddHealthChecks();
+// Modules are added explicitly as they arrive (ST-1.11+), e.g. new IamModule().
+builder.Services.AddModules(builder.Configuration);
+
 var app = builder.Build();
+
+// Real client IP first (trusted proxies only), then culture, so every problem response is localized.
+app.UseForwardedHeaders();
+app.UseRequestLocalization();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+// ST-1.16: UseAuthentication() goes HERE, before the rate limiter, or the per-user partition never applies.
+app.UseRateLimiter();
+
+app.MapApiOpenApi();
+app.MapApiHealthChecks();
+app.MapModules();
 
 app.Run();
 

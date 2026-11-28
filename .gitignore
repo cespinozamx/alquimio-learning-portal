@@ -442,3 +442,5 @@ appsettings.*.local.json
 *.key
 *.p12
 secrets.json
+# The root packages/ folder holds the shared TypeScript workspaces (CLAUDE.md layout), not NuGet packages (ST-1.09).
+!/packages/*

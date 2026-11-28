@@ -3,9 +3,11 @@
     <Project Path="src/Alquimio.Api/Alquimio.Api.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks.Web/Alquimio.BuildingBlocks.Web.csproj" />
     <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks/Alquimio.BuildingBlocks.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Alquimio.Api.Tests/Alquimio.Api.Tests.csproj" />
     <Project Path="tests/Alquimio.BuildingBlocks.Tests/Alquimio.BuildingBlocks.Tests.csproj" />
   </Folder>
 </Solution>

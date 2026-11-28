@@ -106,3 +106,27 @@ D-17 (Auth0 plan), D-18 (bot protection), **D-20** (key ordering on Azure SQL, n
 ### Pending decisions (owner)
 
 D-17, D-18, D-20 (before ST-1.11), push authorization.
+
+## Report 4 — 2026-11-28 (ST-1.09 mostly done)
+
+### Stories
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.09 | API host skeleton | **Partial** (≈ 80 %) | Module contract (`Alquimio.BuildingBlocks.Web`: `IModule`, `AddModules`/`MapModules` under `/api/v1/{module}`, kebab-case and duplicate checks); RFC 9457 Problem Details with stable types and es-419/en messages; rate limiting (per `sub` / per client IP via trusted forwarded headers, IPv6 /64, `sensitive-writes` policy, 429 + `Retry-After`); OpenAPI 3.1 (Development only) with committed contract snapshot; `/health/live`, `/health/ready`. **Pending:** SQL readiness check → ST-1.11; Key Vault readiness → A-21; generated TS client → D-21 |
+
+**Phase 1 progress:** ≈ **13 %** (≈ 7.0 of 56 engineer-days; ST-1.09 counted at 80 %).
+
+### Quality control
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build Alquimio.slnx -c Release` → 0 warnings, 0 errors |
+| 2. Tests | `dotnet test --solution Alquimio.slnx` → **26/26** (22 API + 4 BuildingBlocks), written first (RED on missing types, then on each review finding). Mutation: removing `UseRequestLocalization` fails 4 tests. Web: 13/13 unchanged |
+| 3. Code review | `ecc:csharp-reviewer` (security focus, doc 16 §5): **REQUEST CHANGES** → fixed. H1 rate limiter before authentication (ordering comment + authenticated-partition test; `sub` claim constant); H2 IP partition behind the ingress (trusted `X-Forwarded-For`, IPv4-mapped/IPv6 /64 normalization, `unknown` fallback, A-22); M3 endpoint title/detail preserved and catalog extended (A-23); M4 OpenAPI only in Development; M5 health exposure documented; M6 1-hour window in tests; low: module-name validation, locale parity test, `HasStarted` guard |
+| 4. Vulnerabilities | `dotnet list package --vulnerable --include-transitive` → none in 5 projects; `npm audit` 0 |
+| 5. Documentation | `src/Alquimio.Api/README.md`, `src/BuildingBlocks/Alquimio.BuildingBlocks.Web/README.md`, `DEPENDENCIES.md`, decision log §13; `.gitignore` now keeps the root `packages/` workspace (the NuGet rule had hidden it) |
+
+### Pending decisions (owner)
+
+D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards client IP), D-20 (before ST-1.11), D-17, D-18, push authorization.

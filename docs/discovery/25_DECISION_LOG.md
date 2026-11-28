@@ -308,3 +308,20 @@ D-17 (Auth0 plan), D-18 (sign-up bot protection), push authorization for `featur
 | P-07 | "Autorizo a que instales todo lo requerido" | **Approved** | On this machine, the R-3 packages are installed from the upstream feed that the local npm proxy redirects to, passed with `--registry` on the command only (no global/user config change; npm `allow-remote` protection left as is). `package-lock.json` keeps integrity hashes but no registry URLs (project `.npmrc`), so CI uses the public npm registry. The scope is the approved R-1…R-4 list only |
 | P-08 | "Opción 1" (to: delete and recreate `apps/web/eslint.config.mjs` because the ECC `config-protection` hook blocks edits to an existing ESLint config) | **Approved** | One-off for this uncommitted file, to **add** the i18n rules (`react/jsx-no-literals`, `no-restricted-syntax` on translatable attributes). Later lint-config changes are asked again; the hook stays enabled |
 | P-09 | "Aprobado" (to: apply the reviewer's i18n lint fixes to `apps/web/eslint.config.mjs`) | **Approved** | Applied as option 1 again (delete and recreate the uncommitted file): `no-restricted-syntax` now has 4 selectors (attribute literal, `{'x'}`/template literal, composed expressions in attributes, composed expressions in children). Validated by 13 Vitest cases |
+
+## 13. Iteration 10 — findings while building ST-1.09 (recorded 2026-11-28)
+
+### 13.1 Assumptions
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-21 | **Key Vault readiness** (doc 16 §4) is not implemented yet. The API has no Key Vault SDK (`DEPENDENCIES.md`: Container Apps injects Key Vault references as environment variables, and a revision whose references fail does not start). Proposed: readiness checks that the required secret-backed settings are present. A live Key Vault call would need a new package (`Azure.Security.KeyVault.Secrets`) | Doc 16 §4 vs `DEPENDENCIES.md` principles |
+| A-22 | The API ingress is internal, so every anonymous request reaches it from the BFF. Per-IP limits only work if the **BFF forwards the end user's IP in `X-Forwarded-For`** and the API trusts that header only from the BFF/ingress network (`ForwardedHeaders:KnownNetworks`, set per environment in ST-1.05/ST-1.15) | `ecc:csharp-reviewer` finding H2 |
+| A-23 | The Problem Details catalog (doc 16 §3, "initial") is extended with generic codes the host emits: `unauthenticated` 401, `forbidden` 403, `method-not-allowed` 405, `conflict` 409, `unsupported-media-type` 415, `internal-error` 500, and the fallback `error` | Doc 16 §2 (stable type per error) |
+| A-24 | Problem `type` URIs use `https://alquimio.net/problems/{code}` | Doc 16 §2 ("stable URI per error code"); domain from `login.alquimio.net` |
+
+### 13.2 New decision requested
+
+| ID | Decision | Options | Recommendation | Source |
+|----|----------|---------|----------------|--------|
+| **D-21** | Generated TypeScript client (ST-1.09). `openapi-typescript` (R-3, latest 7.13.0) declares the peer `typescript ^5.x`, but R-3 fixed **TypeScript 6.0.3**; npm refuses the install | (a) install `openapi-typescript` with an npm `overrides` entry that accepts TS 6 (and a test that the generated types compile); (b) give `packages/api-client` its own TypeScript 5.x dev dependency (a new version to approve); (c) postpone the generated client to ST-1.07/ST-1.16, when the first real endpoint exists | **(c)**, with (a) as the fallback: today the contract has no paths, so the generated client would be empty. The OpenAPI snapshot is already committed and tested | npm peer metadata |

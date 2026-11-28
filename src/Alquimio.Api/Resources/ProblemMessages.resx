@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Problem Details messages (ST-1.09, doc 16 §3). Language: es-419 (neutral). Every key must exist in es-419 and en (CLAUDE.md rule 7). -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="not-found.title" xml:space="preserve"><value>Recurso no encontrado</value></data>
+  <data name="not-found.detail" xml:space="preserve"><value>El recurso solicitado no existe o no está disponible.</value></data>
+  <data name="rate-limited.title" xml:space="preserve"><value>Demasiadas solicitudes</value></data>
+  <data name="rate-limited.detail" xml:space="preserve"><value>Superaste el límite de solicitudes. Intenta de nuevo más tarde.</value></data>
+  <data name="internal-error.title" xml:space="preserve"><value>Error inesperado</value></data>
+  <data name="internal-error.detail" xml:space="preserve"><value>Ocurrió un error inesperado. Si persiste, comparte el traceId con soporte.</value></data>
+  <data name="validation-failed.title" xml:space="preserve"><value>Datos no válidos</value></data>
+  <data name="validation-failed.detail" xml:space="preserve"><value>Uno o más campos no son válidos.</value></data>
+  <data name="unauthenticated.title" xml:space="preserve"><value>Autenticación requerida</value></data>
+  <data name="unauthenticated.detail" xml:space="preserve"><value>Inicia sesión para continuar.</value></data>
+  <data name="forbidden.title" xml:space="preserve"><value>Acceso denegado</value></data>
+  <data name="forbidden.detail" xml:space="preserve"><value>No tienes permiso para realizar esta acción.</value></data>
+  <data name="method-not-allowed.title" xml:space="preserve"><value>Método no permitido</value></data>
+  <data name="method-not-allowed.detail" xml:space="preserve"><value>El recurso no admite este método HTTP.</value></data>
+  <data name="conflict.title" xml:space="preserve"><value>Conflicto</value></data>
+  <data name="conflict.detail" xml:space="preserve"><value>La solicitud entra en conflicto con el estado actual del recurso.</value></data>
+  <data name="precondition-failed.title" xml:space="preserve"><value>La versión cambió</value></data>
+  <data name="precondition-failed.detail" xml:space="preserve"><value>El recurso cambió desde que lo leíste. Vuelve a cargarlo e intenta de nuevo.</value></data>
+  <data name="unsupported-media-type.title" xml:space="preserve"><value>Formato no admitido</value></data>
+  <data name="unsupported-media-type.detail" xml:space="preserve"><value>El tipo de contenido de la solicitud no es compatible.</value></data>
+  <data name="precondition-required.title" xml:space="preserve"><value>Falta la versión</value></data>
+  <data name="precondition-required.detail" xml:space="preserve"><value>Incluye el encabezado If-Match con la versión del recurso.</value></data>
+  <data name="error.title" xml:space="preserve"><value>Error en la solicitud</value></data>
+  <data name="error.detail" xml:space="preserve"><value>No se pudo completar la solicitud.</value></data>
+</root>

@@ -84,6 +84,8 @@
 | 2026-11-28 | ST-1.03 | prettier, typescript (root) | 3.10.1, 6.0.3 | MIT, Apache-2.0 | Versions unchanged from R-3 |
 | 2026-11-28 | ST-1.03 | react, react-dom, next (`apps/web`) | 19.3.1, 19.3.1, 16.4.6 | MIT | `next` installed earlier than ST-1.24: `eslint-config-next` loads its parser from `next` |
 | 2026-11-28 | ST-1.03 | eslint, eslint-config-next, vitest, @vitejs/plugin-react, jsdom, @testing-library/react, @testing-library/jest-dom, @types/react, @types/node (`apps/web`, dev) | as in R-3 | MIT | Versions unchanged from R-3. Peer `@testing-library/dom` is installed by npm automatically (transitive). `npm audit`: 0 vulnerabilities (457 packages) |
+| 2026-11-28 | ST-1.09 | Microsoft.AspNetCore.OpenApi | 10.0.15 | MIT | Version unchanged from R-1 |
+| 2026-11-28 | ST-1.09 | Microsoft.AspNetCore.Mvc.Testing (tests) | 10.0.15 | MIT | Version unchanged from R-2 |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.
