@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Claims;
+using Alquimio.BuildingBlocks.Diagnostics;
 using Alquimio.BuildingBlocks.Web.Modules;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -11,8 +12,27 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Alquimio.Api.Tests.Infrastructure;
 
-/// <summary>API host as deployed (Production settings, no test endpoints).</summary>
+/// <summary>
+/// API host as deployed (Production settings, no test endpoints). These in-memory tests have no database, so the
+/// modules' SQL readiness checks are removed here; Alquimio.IntegrationTests covers them against a real SQL Server.
+/// </summary>
 public class PlainApiFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Production");
+        builder.ConfigureTestServices(services => services.PostConfigure<HealthCheckServiceOptions>(options =>
+        {
+            foreach (var sql in options.Registrations.Where(r => r.Tags.Contains(HealthCheckTags.Sql)).ToList())
+            {
+                options.Registrations.Remove(sql);
+            }
+        }));
+    }
+}
+
+/// <summary>API host as deployed, with its SQL readiness checks, but no <c>ConnectionStrings:Alquimio</c> configured.</summary>
+public sealed class MissingDatabaseApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Production");
 }

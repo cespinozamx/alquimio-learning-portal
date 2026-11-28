@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Identity & access endpoints and composition root (IamModule). HTTP endpoints arrive with ST-1.16+. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Alquimio.BuildingBlocks.Web\Alquimio.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="..\Alquimio.Modules.Iam.Infrastructure\Alquimio.Modules.Iam.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

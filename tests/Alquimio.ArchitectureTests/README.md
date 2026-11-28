@@ -10,7 +10,7 @@ Modules live in namespaces `Alquimio.Modules.{Module}.{Layer}` (one project per 
 | Layer | May depend on | Must not depend on |
 |---|---|---|
 | `Domain` | **Allowlist:** BCL (except `System.Data`, `System.Net.Http`, `System.Net.Sockets`), `Alquimio.BuildingBlocks` (not `.Web`), its own Domain and Contracts, other modules' Contracts | anything else (frameworks, `Microsoft.Extensions.*`, the host) |
-| `Application` | Same allowlist as Domain, plus its own Application | anything else (e.g., `ILogger`, `HttpClient`, EF Core) |
+| `Application` | Same allowlist as Domain, plus its own Application and `Microsoft.Extensions.Logging` (D-24) | anything else (e.g., `IServiceCollection`, `HttpClient`, EF Core) |
 | `Infrastructure` | inner layers, frameworks, other modules' `Contracts` | other modules' internals, its own Endpoints, the host |
 | `Endpoints` | inner layers, its Infrastructure (composition root), frameworks, other modules' `Contracts` | other modules' internals, the host |
 | `Contracts` (published) | BCL allowlist, `Alquimio.BuildingBlocks`, other Contracts | any other layer of its own module |

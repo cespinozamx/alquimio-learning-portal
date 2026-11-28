@@ -37,7 +37,7 @@ erDiagram
     nvarchar InterestsJson "technology tag IDs"
     bit IsPublicProfile
     datetimeoffset AgeAttestedAt
-    varchar Status "Active | Erased"
+    varchar Status "PendingAttestation | Active | Erased (D-28)"
     datetimeoffset CreatedAt
     datetimeoffset UpdatedAt
     rowversion Version
@@ -115,7 +115,7 @@ erDiagram
 | `iam.UserProfile` | UNIQUE(`ExternalSubject`) | JIT provisioning idempotent (ADR-015) |
 | `iam.UserProfile` | Filtered UNIQUE(`Email`) WHERE `Email IS NOT NULL` | One account per email; erased rows excluded |
 | `iam.UserProfile` | CHECK `PreferredLocale IN ('es-419','en')` | Valid locales (extensible by migration, NFR-I18N-04) |
-| `iam.UserProfile` | CHECK `AgeAttestedAt IS NOT NULL OR Status = 'Erased'` | 18+ attestation required for active accounts (FR-IAM-08) |
+| `iam.UserProfile` | CHECK `Status <> 'Active' OR AgeAttestedAt IS NOT NULL` (D-28) | 18+ attestation required for active accounts (FR-IAM-08); JIT provisioning creates `PendingAttestation` profiles (ST-1.16), `POST /me/age-attestation` activates them |
 | `iam.RoleAssignment` | Filtered UNIQUE(`UserId`,`Role`) WHERE `RevokedAt IS NULL` | No duplicate active role |
 | `iam.Consent` | INDEX(`UserId`,`ConsentType`,`RecordedAt` DESC) | Current consent lookup |
 | `iam.DataSubjectRequest` | INDEX(`Status`,`RequestedAt`) | Admin queue |

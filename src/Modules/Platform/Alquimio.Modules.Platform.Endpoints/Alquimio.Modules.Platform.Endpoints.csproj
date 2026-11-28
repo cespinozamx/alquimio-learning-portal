@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Platform endpoints and composition root (PlatformModule). HTTP endpoints arrive with ST-1.12+ (audit viewer). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Alquimio.BuildingBlocks.Web\Alquimio.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="..\Alquimio.Modules.Platform.Infrastructure\Alquimio.Modules.Platform.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

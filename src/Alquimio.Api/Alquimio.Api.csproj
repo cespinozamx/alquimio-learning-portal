@@ -11,7 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
     <ProjectReference Include="..\BuildingBlocks\Alquimio.BuildingBlocks.Web\Alquimio.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="..\Modules\Iam\Alquimio.Modules.Iam.Endpoints\Alquimio.Modules.Iam.Endpoints.csproj" />
+    <ProjectReference Include="..\Modules\Platform\Alquimio.Modules.Platform.Endpoints\Alquimio.Modules.Platform.Endpoints.csproj" />
   </ItemGroup>
 
 </Project>

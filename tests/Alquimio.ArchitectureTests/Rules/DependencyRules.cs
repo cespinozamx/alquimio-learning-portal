@@ -12,13 +12,18 @@ internal static class DependencyRules
     private const string ModulesRoot = "Alquimio.Modules";
     private const string BuildingBlocks = "Alquimio.BuildingBlocks";
     private const string BuildingBlocksWeb = "Alquimio.BuildingBlocks.Web";
+    private const string BuildingBlocksPersistence = "Alquimio.BuildingBlocks.Persistence";
+    private const string EntityFrameworkCore = "Microsoft.EntityFrameworkCore";
     private const string Host = "Alquimio.Api";
 
     private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Endpoints", "Contracts"];
-    private static readonly string[] Frameworks = ["Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore", "Azure"];
+    private static readonly string[] Frameworks = ["Microsoft.AspNetCore", EntityFrameworkCore, "Azure"];
 
     // Parts of the BCL that mean I/O or data access: they belong in Infrastructure, not in Domain/Application/Contracts.
     private static readonly string[] BclIo = ["System.Data", "System.Net.Http", "System.Net.Sockets"];
+
+    // D-24: the Application layer may log through the abstractions (opaque IDs only, ADR-019). Domain may not.
+    private const string ApplicationLogging = "Microsoft.Extensions.Logging";
 
     // Attributes the compiler embeds in every assembly.
     private static readonly string[] CompilerEmbedded = ["Microsoft.CodeAnalysis", "System.Runtime.CompilerServices"];
@@ -37,7 +42,8 @@ internal static class DependencyRules
         Find(architecture, (source, target) => Module(source) is { } from && from.Layer switch
         {
             "Domain" => !IsAllowedForInnerLayer(from, target, ["Domain", "Contracts"]),
-            "Application" => !IsAllowedForInnerLayer(from, target, ["Domain", "Application", "Contracts"]),
+            "Application" => !IsIn(target, ApplicationLogging)
+                             && !IsAllowedForInnerLayer(from, target, ["Domain", "Application", "Contracts"]),
             "Contracts" => !IsAllowedForInnerLayer(from, target, ["Contracts"]),
             "Infrastructure" => Module(target) is { } to && to.Name == from.Name && to.Layer == "Endpoints",
             _ => false,
@@ -59,11 +65,19 @@ internal static class DependencyRules
     public static bool IsNamespaceAllowedForAssembly(string assemblyName, string ns) =>
         !assemblyName.StartsWith(ModulesRoot + ".", StringComparison.Ordinal) || IsIn(ns, assemblyName);
 
-    /// <summary>BuildingBlocks never depend on modules or the host; the framework-free part has no framework either.</summary>
+    /// <summary>
+    /// BuildingBlocks never depend on modules or the host. The framework-free part has no framework, the persistence
+    /// part uses EF Core only, and the web part may use ASP.NET Core.
+    /// </summary>
     public static IReadOnlyList<string> BuildingBlocksViolations(Architecture architecture) =>
         Find(architecture, (source, target) =>
             IsIn(source, BuildingBlocks) && (IsIn(target, ModulesRoot) || IsIn(target, Host)
-                                             || (!IsIn(source, BuildingBlocksWeb) && IsFramework(target))));
+                                             || IsFrameworkForbidden(source, target)));
+
+    private static bool IsFrameworkForbidden(string source, string target) =>
+        !IsIn(source, BuildingBlocksWeb)
+        && IsFramework(target)
+        && !(IsIn(source, BuildingBlocksPersistence) && IsIn(target, EntityFrameworkCore));
 
     private static bool IsAllowedForInnerLayer((string Name, string? Layer) from, string target, string[] ownLayers)
     {
@@ -79,7 +93,8 @@ internal static class DependencyRules
 
         if (IsIn(target, BuildingBlocks))
         {
-            return !IsIn(target, BuildingBlocksWeb);
+            // Only the framework-free part: Web and Persistence belong to Endpoints and Infrastructure.
+            return !IsIn(target, BuildingBlocksWeb) && !IsIn(target, BuildingBlocksPersistence);
         }
 
         return Module(target) is { } to

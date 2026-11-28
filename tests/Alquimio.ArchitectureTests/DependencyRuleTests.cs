@@ -57,7 +57,8 @@ public sealed class DependencyRuleTests
             .ShouldContain($"Alquimio.Modules.Beta.Application.{sourceType} -> {target}");
 
     [Theory(DisplayName = "ST-1.10 the layer rule flags allowlist and layer violations")]
-    [InlineData("Alquimio.Modules.Beta.Application.ViolatesApplicationAllowlist -> Microsoft.Extensions.Logging.ILogger")]
+    [InlineData("Alquimio.Modules.Beta.Application.ViolatesApplicationAllowlist -> Microsoft.Extensions.DependencyInjection.IServiceCollection")]
+    [InlineData("Alquimio.Modules.Beta.Domain.ViolatesDomainLogging -> Microsoft.Extensions.Logging.ILogger")]
     [InlineData("Alquimio.Modules.Beta.Application.ViolatesApplicationIo -> System.Net.Http.HttpClient")]
     [InlineData("Alquimio.Modules.Beta.Infrastructure.ViolatesInfrastructureToEndpoints -> Alquimio.Modules.Beta.Endpoints.BetaEndpoint")]
     public void ST_1_10_layer_rule_flags_allowlist_and_layer_violations(string violation) =>
@@ -68,6 +69,21 @@ public sealed class DependencyRuleTests
         DependencyRules.LayerViolations(Architectures.Fixtures)
             .ShouldNotContain(v => v.Contains("AllowedContractReference", StringComparison.Ordinal)
                                    || v.Contains("-> System.Guid", StringComparison.Ordinal));
+
+    [Fact(DisplayName = "ST-1.11 the persistence building block may use EF Core but not ASP.NET Core")]
+    public void ST_1_11_persistence_building_block_uses_ef_core_only() =>
+        DependencyRules.BuildingBlocksViolations(Architectures.Fixtures).ShouldContain(
+            "Alquimio.BuildingBlocks.Persistence.FixtureLeak.ViolatesPersistenceFrameworks -> Microsoft.AspNetCore.Http.HttpContext");
+
+    [Fact(DisplayName = "ST-1.11 inner module layers may not use the persistence building block")]
+    public void ST_1_11_inner_layers_may_not_use_persistence_building_block() =>
+        DependencyRules.LayerViolations(Architectures.Fixtures).ShouldContain(
+            "Alquimio.Modules.Beta.Domain.ViolatesDomainPersistence -> Alquimio.BuildingBlocks.Persistence.FixtureLeak.PersistenceHelper");
+
+    [Fact(DisplayName = "ST-1.11 the Application layer may log through Microsoft.Extensions.Logging (D-24)")]
+    public void ST_1_11_application_layer_may_use_logging_abstractions() =>
+        DependencyRules.LayerViolations(Architectures.Fixtures)
+            .ShouldNotContain(v => v.StartsWith("Alquimio.Modules.Beta.Application.AllowedApplicationLogging ", StringComparison.Ordinal));
 
     [Fact(DisplayName = "ST-1.10 every module type lives in a layer namespace")]
     public void ST_1_10_module_types_live_in_layer_namespaces()

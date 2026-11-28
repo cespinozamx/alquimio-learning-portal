@@ -169,3 +169,24 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 | 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** → fixed: H1 types outside layer namespaces and module assemblies with foreign namespaces; H2 denylist → allowlist, modules ↛ host; H3 module projects must be analysed; M4 more dependency kinds; M5 Infrastructure ↛ Endpoints; M6 non-route endpoints reported; M7 policy must be registered; group policy case |
 | 4. Vulnerabilities | none (7 projects); ArchUnitNET licence Apache-2.0 |
 | 5. Documentation | `tests/Alquimio.ArchitectureTests/README.md`, `CLAUDE.md` layout, `DEPENDENCIES.md`, decision log §16 (A-30 module naming, A-31 runtime fallback policy in ST-1.16) |
+
+## Report 7 — 2026-11-28 (ST-1.11 closed)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.11 | Persistence | **Done** | `Alquimio.BuildingBlocks.Persistence` (module DbContext registration, SQL readiness, doc 15 conventions, outbox tables); modules `Iam` (schema `iam`) and `Platform` (schema `platform`), each Domain / Infrastructure / Endpoints with its `InitialSchema` migration and own history table; `SqlServerOrderedIdGenerator` (D-20) registered as `IIdGenerator`; D-24 allowlist; migration bundle built and run (`--help`) with `dotnet-ef` (R-5) |
+| ST-1.09 | API host skeleton | **Done** | SQL readiness check (`sql-iam`, `sql-platform`, tags `ready`/`sql`): 200 with a reachable database, 503 with an unreachable or **missing** connection string (the missing case returned 500 before the fix; found by a test) |
+
+**Phase 1 progress:** ≈ **19 %** (≈ 10.3 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build -c Release` 0 warnings, 0 errors (13 .NET projects). EF migrations are marked `generated_code` in `.editorconfig` |
+| 2. Tests | `dotnet test --solution Alquimio.slnx` → **105/105**, including 32 SQL Server integration tests (Testcontainers, `mssql/server:2022-latest`, local Docker). RED first: missing-connection readiness (500), D-24 and persistence rules, id ordering, attestation mutation |
+| 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** (1 high, 4 medium, 5 low). Fixed: M4 (CHECK, outbox JSON and processed-message key tests), M5 (`AttestAge` activates a pending profile that already has a date), L6 (`IIdGenerator` registered). Deferred with owner stories: H1 → ST-1.16, M2/L7 → ST-1.13, L9 → ST-1.12, M3 → A-40 (decision log §19.3) |
+| 4. Vulnerabilities | none (all projects, transitive); `Azure.Identity` pinned to the R-1 version 1.21.0 |
+| 5. Documentation | READMEs for `src/Modules/Iam`, `src/Modules/Platform`, `Alquimio.BuildingBlocks.Persistence`; doc 15 (D-28); `DEPENDENCIES.md` (R-5, installation log); decision log §19; architecture tests README |
+
+### Pending decisions (owner)
+
+- Delete `UuidV7IdGenerator.cs` and `UuidV7IdGeneratorTests.cs` (replaced, A-28).

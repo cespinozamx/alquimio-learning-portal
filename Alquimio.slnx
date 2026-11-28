@@ -3,13 +3,26 @@
     <Project Path="src/Alquimio.Api/Alquimio.Api.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks.Persistence/Alquimio.BuildingBlocks.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks.Web/Alquimio.BuildingBlocks.Web.csproj" />
     <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks/Alquimio.BuildingBlocks.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Iam/">
+    <Project Path="src/Modules/Iam/Alquimio.Modules.Iam.Domain/Alquimio.Modules.Iam.Domain.csproj" />
+    <Project Path="src/Modules/Iam/Alquimio.Modules.Iam.Endpoints/Alquimio.Modules.Iam.Endpoints.csproj" />
+    <Project Path="src/Modules/Iam/Alquimio.Modules.Iam.Infrastructure/Alquimio.Modules.Iam.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Platform/">
+    <Project Path="src/Modules/Platform/Alquimio.Modules.Platform.Domain/Alquimio.Modules.Platform.Domain.csproj" />
+    <Project Path="src/Modules/Platform/Alquimio.Modules.Platform.Endpoints/Alquimio.Modules.Platform.Endpoints.csproj" />
+    <Project Path="src/Modules/Platform/Alquimio.Modules.Platform.Infrastructure/Alquimio.Modules.Platform.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Alquimio.Api.Tests/Alquimio.Api.Tests.csproj" />
     <Project Path="tests/Alquimio.ArchitectureTests/Alquimio.ArchitectureTests.csproj" />
     <Project Path="tests/Alquimio.BuildingBlocks.Tests/Alquimio.BuildingBlocks.Tests.csproj" />
+    <Project Path="tests/Alquimio.IntegrationTests/Alquimio.IntegrationTests.csproj" />
     <Project Path="tests/Fixtures/Alquimio.ArchitectureFixtures/Alquimio.ArchitectureFixtures.csproj" />
   </Folder>
   <Folder Name="/tests/Fixtures/" />

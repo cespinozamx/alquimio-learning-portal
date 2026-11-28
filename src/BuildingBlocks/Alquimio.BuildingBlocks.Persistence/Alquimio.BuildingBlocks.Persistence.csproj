@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EF Core / Azure SQL primitives shared by module Infrastructure projects (ST-1.11, ADR-006, doc 15 §1): module DbContext
+    registration with SQL readiness, model conventions, and the outbox tables (ADR-016). Uses EF Core only (ST-1.10 rule);
+    the shared framework reference provides configuration and health-check abstractions, not ASP.NET Core usage.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

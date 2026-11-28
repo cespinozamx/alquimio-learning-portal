@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Integration tests against a real SQL Server (doc 18: Testcontainers, image mcr.microsoft.com/mssql/server:2022-latest).
+    ST-1.11: migrations apply on a clean database, doc 15 §3 constraints, EF mappings, SQL readiness. They need a Docker
+    engine and fail (never skip) without one, so CI cannot pass silently (D-22, A-32).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- xUnit v3 test projects are executables, run by Microsoft.Testing.Platform (global.json "test.runner"). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Shouldly" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Alquimio.Api\Alquimio.Api.csproj" />
+  </ItemGroup>
+
+</Project>

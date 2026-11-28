@@ -11,11 +11,17 @@
   <!-- R-1: runtime packages (approved 2026-11-28, decision log §11). -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <!-- Transitive via Microsoft.Data.SqlClient (managed-identity auth); pinned to the R-1 version (1.17.1 otherwise). -->
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <!-- Design-time only (migrations); referenced with PrivateAssets=all, never shipped. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
   </ItemGroup>
   <!-- R-2: test packages (approved 2026-11-28, decision log §11). Test projects only, never shipped. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>

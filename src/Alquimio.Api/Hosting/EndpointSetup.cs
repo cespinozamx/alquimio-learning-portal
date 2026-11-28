@@ -1,3 +1,4 @@
+using Alquimio.BuildingBlocks.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 namespace Alquimio.Api.Hosting;
@@ -5,10 +6,10 @@ namespace Alquimio.Api.Hosting;
 /// <summary>Platform endpoints outside <c>/api/v1</c>: OpenAPI document and health probes (doc 16 §2, §4).</summary>
 internal static class EndpointSetup
 {
-    /// <summary>Health checks that gate traffic carry this tag (DB from ST-1.11).</summary>
-    public const string ReadinessTag = "ready";
+    /// <summary>Health checks that gate traffic carry this tag; each module adds its SQL check (ST-1.11).</summary>
+    public const string ReadinessTag = HealthCheckTags.Ready;
 
-    /// <summary>Health checks owned by the host: secret-backed settings (A-21). The SQL check arrives with ST-1.11.</summary>
+    /// <summary>Health checks owned by the host: secret-backed settings (A-21). SQL checks come with each module.</summary>
     public static IServiceCollection AddApiHealthChecks(this IServiceCollection services)
     {
         services.AddHealthChecks().AddCheck<RequiredSettingsHealthCheck>(RequiredSettingsHealthCheck.Name, tags: [ReadinessTag]);

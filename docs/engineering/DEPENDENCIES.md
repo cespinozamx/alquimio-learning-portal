@@ -66,6 +66,12 @@
 | Docker Desktop (optional) | Install for local integration tests | Without it, Testcontainers tests run only in CI |
 | Authorization matrix format | `tests/authz-matrix.json` instead of `.yaml` (ADR-015 named YAML) | Avoids a YAML parser dependency; same content. Test-fixture format only |
 
+## Request R-5 — EF Core CLI tool (ST-1.11)
+
+| Tool | Version | Licence | Story | Why needed |
+|---|---|---|---|---|
+| dotnet-ef (local tool, `dotnet-tools.json` at the repository root) | 10.0.15 | MIT | ST-1.11 | `migrations add` per module and `migrations bundle` (doc 17: the migration job runs a bundle before the new revision takes traffic). Engineers and CI only; never shipped |
+
 ## Approval log
 
 | Request | Requested | Decision | Date |
@@ -75,6 +81,7 @@
 | R-3 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
 | R-4 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
 | Microsoft.Extensions.Logging.Abstractions 10.0.x (Application layer, D-24) | 2026-11-28 | **Approved** ("3b") | 2026-11-28 |
+| R-5 (`dotnet-ef` 10.0.15) | 2026-11-28 | **Approved** ("Aprobar R-5 (Recommended)") | 2026-11-28 |
 
 ## Installation log
 
@@ -89,6 +96,10 @@
 | 2026-11-28 | ST-1.09 | Microsoft.AspNetCore.Mvc.Testing (tests) | 10.0.15 | MIT | Version unchanged from R-2 |
 | 2026-11-28 | ST-1.09 | openapi-fetch; openapi-typescript, vitest, @types/node (dev) (`packages/api-client`) | 0.17.0; 7.13.0, 5.1.1, 26.6.6 | MIT | Versions from R-3. `openapi-typescript` peer `typescript ^5.x` overridden to 6.0.3 in the root `overrides` (D-21 a); `npm audit` 0 |
 | 2026-11-28 | ST-1.10 | TngTech.ArchUnitNET.xUnitV3 (tests) | 0.13.5 | Apache-2.0 | Version unchanged from R-2 |
+| 2026-11-28 | ST-1.11 | Microsoft.EntityFrameworkCore.SqlServer; Microsoft.EntityFrameworkCore.Design (design-time, `PrivateAssets=all`) | 10.0.15 | MIT | Versions unchanged from R-1 |
+| 2026-11-28 | ST-1.11 | Azure.Identity (transitive pin) | 1.21.0 | MIT | Not referenced directly: `Microsoft.Data.SqlClient` 6.1.7 brings it for managed-identity auth; pinned centrally to the R-1 version instead of 1.17.1 |
+| 2026-11-28 | ST-1.11 | Testcontainers.MsSql (tests) | 4.17.0 | MIT | Version unchanged from R-2; runs locally and in CI (D-22) |
+| 2026-11-28 | ST-1.11 | dotnet-ef (local tool) | 10.0.15 | MIT | R-5. `dotnet tool restore` installs it. The .NET 10 SDK writes the manifest to `dotnet-tools.json` at the root, not `.config/` |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.
@@ -96,7 +107,7 @@ Consequences for the approved R-2 list (no new package added):
 
 - `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are VSTest-only and **not installed**. Visual Studio 2022 17.14+ and Rider run MTP tests natively.
 - `coverlet.collector` is a VSTest data collector and **does not work under MTP**. Coverage for the ≥ 80 % gate (ST-1.29) will need an
-  MTP coverage extension (for example `coverlet.MTP` or `Microsoft.Testing.Extensions.CodeCoverage`). This will be requested as **R-5** before ST-1.29.
+  MTP coverage extension (for example `coverlet.MTP` or `Microsoft.Testing.Extensions.CodeCoverage`). This will be requested as **R-6** before ST-1.29 (R-5 went to `dotnet-ef`, ST-1.11).
 
 **Finding (ST-1.03): npm install path on this machine.** The local npm proxy redirects tarballs to another host, and npm 12 refuses them
 (`allow-remote=none`, `EALLOWREMOTE`). Packages are installed with `--registry=<upstream feed>` on the command (owner authorization P-07,

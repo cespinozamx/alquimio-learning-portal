@@ -59,6 +59,25 @@ public sealed class PresentSecretReadinessTests(PresentSecretApiFactory factory)
     }
 }
 
+// ST-1.11: SQL readiness. A missing connection string makes the revision not ready; it must not crash the probe.
+public sealed class MissingDatabaseReadinessTests(MissingDatabaseApiFactory factory) : IClassFixture<MissingDatabaseApiFactory>
+{
+    [Fact(DisplayName = "ST-1.11 readiness answers 503 without details when the SQL connection string is missing")]
+    public async Task ST_1_11_readiness_fails_when_connection_string_is_missing()
+    {
+        using var client = factory.CreateClient();
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        using var ready = await client.GetAsync("/health/ready", cancellationToken);
+        using var live = await client.GetAsync("/health/live", cancellationToken);
+
+        ready.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        live.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await ready.Content.ReadAsStringAsync(cancellationToken);
+        body.ShouldBe("Unhealthy");
+    }
+}
+
 public sealed class ModuleValidationTests(InvalidModuleApiFactory factory) : IClassFixture<InvalidModuleApiFactory>
 {
     [Fact(DisplayName = "ST-1.09 a module name that is not kebab-case stops the host at startup")]

@@ -460,3 +460,39 @@ Owner answer (verbatim):
 | 5 | Sign in and name the subscription | **Done** (D-25) |
 | 6 | Azure scope | **Done** (D-26) |
 | 7 | Update environment notes | **Done** (`CLAUDE.md` environment notes) |
+
+## 19. Iteration 16 — ST-1.11 persistence decisions (recorded 2026-11-28)
+
+Owner answers (verbatim, given through the question dialog):
+
+```
+R-5: "Aprobar R-5 (Recommended)"
+D-28: "Estado PendingAttestation (Recommended)"
+```
+
+### 19.1 Decisions received
+
+| ID | Question | Status | Interpretation / consequence |
+|----|----------|--------|------------------------------|
+| R-5 | Add the `dotnet-ef` CLI tool (needed for `migrations add` and the migration bundle of doc 17) | **Approved** | `dotnet-ef` 10.0.15 as a repository-local tool (`dotnet-tools.json` at the root; the .NET 10 SDK puts it there, not in `.config/`). Engineers and CI only. The MTP coverage request planned as R-5 becomes **R-6** |
+| D-28 | Doc 15 §3 CHECK `AgeAttestedAt IS NOT NULL OR Status = 'Erased'` blocked JIT provisioning (ST-1.16) before the 18+ attestation (`POST /me/age-attestation`, doc 16) | **Approved: `PendingAttestation` status** | `Status` = `PendingAttestation` \| `Active` \| `Erased`; CHECK `Status <> 'Active' OR AgeAttestedAt IS NOT NULL`. JIT creates pending profiles; the attestation activates them. Doc 15 §2-3 updated |
+
+### 19.2 Assumptions from ST-1.11
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-37 | Experience levels are `Beginner`, `Intermediate`, `Advanced` (doc 15 left them undefined) | FR-IAM-03 |
+| A-38 | On erasure, interests become an empty JSON array `[]` instead of NULL (no personal data either way; the column stays NOT NULL) | Doc 15 §4 says NULL |
+| A-39 | `OutboxMessage` / `ProcessedMessage` are defined in `Alquimio.BuildingBlocks.Persistence.Outbox`, so every module context can write events in its own transaction (ADR-016); the platform context owns their migrations | ADR-016 |
+| A-40 | Each module's SQL readiness check (`sql-iam`, `sql-platform`) only checks connectivity; the migration job always runs before a revision takes traffic (doc 17), so readiness does not check pending migrations | Doc 17, review finding M3 |
+
+### 19.3 Review findings deferred to their stories
+
+| Finding (ecc:csharp-reviewer) | Goes to | Note |
+|---|---|---|
+| H1 — SQL duplicate-key errors (2601/2627) quote the key value, e.g. an email: logging the exception or its inner message would leak PII (ADR-019) | **ST-1.16** (first inserts; JIT race) | Map 2601/2627 to a typed conflict result and never log inner SQL messages; test that a duplicate insert writes no email to logs or responses. The global exception-handler logging is reviewed again in ST-1.27 |
+| M2 — `EnableRetryOnFailure` rejects user-started transactions outside `CreateExecutionStrategy().ExecuteAsync` | **ST-1.13** | The atomic business-change + outbox write needs a unit-of-work helper that runs inside the execution strategy |
+| M4 (part) — `AddOutboxTables(excludeFromMigrations: true)` is not exercised | **ST-1.13** | Test with the first non-platform context that maps the outbox |
+| L7 — outbox has no claim/lease strategy for several workers | **ST-1.13** | `UPDLOCK, READPAST` or a lease column |
+| L9 — append-only `AuditEvent` is not enforced yet | **ST-1.12** | Grant test (INSERT/SELECT only) |
+| Pending owner approval | — | Delete `UuidV7IdGenerator` (+ its tests), now replaced by `SqlServerOrderedIdGenerator` (A-28); deleting files needs approval |
