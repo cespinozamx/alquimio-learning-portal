@@ -8,6 +8,13 @@ internal static class EndpointSetup
     /// <summary>Health checks that gate traffic carry this tag (DB from ST-1.11).</summary>
     public const string ReadinessTag = "ready";
 
+    /// <summary>Health checks owned by the host: secret-backed settings (A-21). The SQL check arrives with ST-1.11.</summary>
+    public static IServiceCollection AddApiHealthChecks(this IServiceCollection services)
+    {
+        services.AddHealthChecks().AddCheck<RequiredSettingsHealthCheck>(RequiredSettingsHealthCheck.Name, tags: [ReadinessTag]);
+        return services;
+    }
+
     public static IServiceCollection AddApiOpenApi(this IServiceCollection services) =>
         services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {

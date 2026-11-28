@@ -29,6 +29,36 @@ public sealed class HealthAndModulesTests(ApiFactory factory) : IClassFixture<Ap
     }
 }
 
+// A-21: Key Vault readiness = the secret-backed settings that Container Apps injects are present.
+public sealed class MissingSecretReadinessTests(MissingSecretApiFactory factory) : IClassFixture<MissingSecretApiFactory>
+{
+    [Fact(DisplayName = "ST-1.09 readiness fails when a required secret-backed setting is missing, without naming it")]
+    public async Task ST_1_09_readiness_fails_when_required_secret_is_missing()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        body.ShouldNotContain(MissingSecretApiFactory.MissingSetting);
+        body.ShouldNotContain("accesskey");
+    }
+}
+
+public sealed class PresentSecretReadinessTests(PresentSecretApiFactory factory) : IClassFixture<PresentSecretApiFactory>
+{
+    [Fact(DisplayName = "ST-1.09 readiness passes when every required secret-backed setting is present")]
+    public async Task ST_1_09_readiness_passes_when_required_secrets_are_present()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+}
+
 public sealed class ModuleValidationTests(InvalidModuleApiFactory factory) : IClassFixture<InvalidModuleApiFactory>
 {
     [Fact(DisplayName = "ST-1.09 a module name that is not kebab-case stops the host at startup")]

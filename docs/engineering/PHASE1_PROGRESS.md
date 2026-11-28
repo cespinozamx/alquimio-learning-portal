@@ -130,3 +130,26 @@ D-17, D-18, D-20 (before ST-1.11), push authorization.
 ### Pending decisions (owner)
 
 D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards client IP), D-20 (before ST-1.11), D-17, D-18, push authorization.
+
+## Report 5 — 2026-11-28 (ST-1.09: A-21 and D-21 done)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.09 | API host skeleton | **Partial** (≈ 95 %) | Key Vault readiness (A-21): `RequiredSettingsHealthCheck` (tag `ready`, list `Readiness:RequiredSettings`, reports neither names nor values). Generated TS client (D-21 a): `packages/api-client` (`openapi-fetch`, `openapi-typescript` with the TS 6.0.3 override), test fails if `src/schema.d.ts` is stale. **Only pending:** SQL readiness check → ST-1.11 (blocked by D-20) |
+
+**Phase 1 progress:** ≈ **13 %** (≈ 7.3 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build` 0 warnings; `npm run typecheck` exit 0 (web + api-client with TypeScript 6.0.3) |
+| 2. Tests | `dotnet test` **28/28** (RED first for the missing-secret case); web 13/13; api-client 1/1 (RED on missing `schema.d.ts`, then generated) |
+| 3. Code review | `ecc:code-reviewer`: **APPROVE**, 0 critical/high. Low fixed: generator log path (`fileURLToPath`). Low noted: `./schema` import without extension (recheck when Next.js consumes it, ST-1.16) |
+| 4. Vulnerabilities | none (.NET, 5 projects); `npm audit` 0 |
+| 5. Documentation | `packages/api-client/README.md`, `src/Alquimio.Api/README.md`, `CLAUDE.md` (generate command), `DEPENDENCIES.md`, decision log §14, doc 16 §3 (A-23/A-24) |
+
+### Risks observed
+
+| Risk | Note |
+|---|---|
+| Lockfile integrity hashes | 383 of 563 `package-lock.json` entries carry `sha1` integrity (the local npm mirror serves no `sha512` for them). `npm ci` on the public registry still verifies them, but SHA-1 is weaker. Proposed for ST-1.07: refresh the lockfile hashes once from the public registry in CI (`npm install --package-lock-only`), review the diff, commit |
+| Config formatter file | `.prettierignore` gained one line (the generated `packages/api-client/src/schema.d.ts`); no lint or format rule was weakened |

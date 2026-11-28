@@ -84,6 +84,34 @@ public sealed class UnhealthyApiFactory : ApiFactory
     }
 }
 
+/// <summary>
+/// Readiness requires two secret-backed settings (Key Vault references, A-21); only the first one is present.
+/// </summary>
+public sealed class MissingSecretApiFactory : PlainApiFactory
+{
+    public const string PresentSetting = "Email:ConnectionString";
+    public const string MissingSetting = "Mentor:ApiKey";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Readiness:RequiredSettings:0", PresentSetting);
+        builder.UseSetting("Readiness:RequiredSettings:1", MissingSetting);
+        builder.UseSetting(PresentSetting, "endpoint=https://example.invalid/;accesskey=test-only");
+    }
+}
+
+/// <summary>Readiness requires one secret-backed setting, and it is present.</summary>
+public sealed class PresentSecretApiFactory : PlainApiFactory
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Readiness:RequiredSettings:0", MissingSecretApiFactory.PresentSetting);
+        builder.UseSetting(MissingSecretApiFactory.PresentSetting, "endpoint=https://example.invalid/;accesskey=test-only");
+    }
+}
+
 /// <summary>A module whose name is not a kebab-case route segment.</summary>
 public sealed class InvalidModuleApiFactory : PlainApiFactory
 {

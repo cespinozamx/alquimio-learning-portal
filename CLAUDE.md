@@ -34,6 +34,7 @@ Web (npm workspaces, from the root; see `apps/web/README.md`):
 ```bash
 npm install && npm run lint && npm run typecheck && npm run test && npm run format:check
 npm audit
+npm run generate -w @alquimio/api-client   # after refreshing the OpenAPI snapshot (ALQUIMIO_UPDATE_OPENAPI=1 dotnet test ...)
 ```
 
 ## Engineering rules (summary — ECC rules `common`, `csharp`, `typescript`, `react` apply in full)

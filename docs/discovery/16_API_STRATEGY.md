@@ -32,7 +32,7 @@
 | Streaming | Server-Sent Events for mentor answers (R2) |
 | Observability | W3C `traceparent` accepted and propagated; `traceId` returned in errors |
 
-## 3. Error code catalog (initial)
+## 3. Error code catalog (initial; extended 2026-11-28, A-23)
 
 | Code (`type` suffix) | Status | Meaning |
 |---|---|---|
@@ -45,6 +45,15 @@
 | `precondition-required` | 428 | `If-Match` missing |
 | `rate-limited` | 429 | Too many requests |
 | `self-approval-forbidden` | 409 | Separation of duties (Phase 3) |
+| `unauthenticated` | 401 | No valid token (A-23) |
+| `forbidden` | 403 | Authenticated but not allowed, no specific code (A-23) |
+| `method-not-allowed` | 405 | HTTP method not supported (A-23) |
+| `conflict` | 409 | Conflicts with the current resource state (A-23) |
+| `unsupported-media-type` | 415 | Request content type not supported (A-23) |
+| `internal-error` | 500 | Unexpected error; never includes exception details (A-23) |
+| `error` | any other | Fallback for statuses without a code (A-23) |
+
+`type` = `https://alquimio.net/problems/{code}` (A-24). Endpoint-specific codes set their own `type`; the host fills the generic ones (decision log §13–14).
 
 ## 4. Phase 1 endpoint catalog
 

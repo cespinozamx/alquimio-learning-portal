@@ -11,3 +11,5 @@ package-lock.json
 **/bin/
 **/obj/
 TestResults/
+# Generated client types (npm run generate -w @alquimio/api-client).
+packages/api-client/src/schema.d.ts

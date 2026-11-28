@@ -9,7 +9,7 @@ builder.Services.AddApiLocalization();
 builder.Services.AddApiProblemDetails();
 builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddApiOpenApi();
-builder.Services.AddHealthChecks();
+builder.Services.AddApiHealthChecks();
 // Modules are added explicitly as they arrive (ST-1.11+), e.g. new IamModule().
 builder.Services.AddModules(builder.Configuration);
 

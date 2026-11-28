@@ -325,3 +325,22 @@ D-17 (Auth0 plan), D-18 (sign-up bot protection), push authorization for `featur
 | ID | Decision | Options | Recommendation | Source |
 |----|----------|---------|----------------|--------|
 | **D-21** | Generated TypeScript client (ST-1.09). `openapi-typescript` (R-3, latest 7.13.0) declares the peer `typescript ^5.x`, but R-3 fixed **TypeScript 6.0.3**; npm refuses the install | (a) install `openapi-typescript` with an npm `overrides` entry that accepts TS 6 (and a test that the generated types compile); (b) give `packages/api-client` its own TypeScript 5.x dev dependency (a new version to approve); (c) postpone the generated client to ST-1.07/ST-1.16, when the first real endpoint exists | **(c)**, with (a) as the fallback: today the contract has no paths, so the generated client would be empty. The OpenAPI snapshot is already committed and tested | npm peer metadata |
+
+## 14. Iteration 11 — owner response on ST-1.09 items (recorded 2026-11-28)
+
+Owner answer (verbatim): "D-21 aprobar opción "a", A-21 aprobado, A-22 confirmado, A-23 aprobado, A-24 aprobado"
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| D-21 | **Approved: option (a)** | Install `openapi-typescript` 7.13.0 (R-3) with an npm `overrides` entry so its `typescript ^5.x` peer resolves to the approved TypeScript 6.0.3. Guarded by a test that the generated client type-checks with TS 6. No other package or version changes |
+| A-21 | **Approved** | Key Vault readiness = a `ready` health check that the required secret-backed settings (Key Vault references injected by Container Apps) are present and non-empty. No Key Vault SDK |
+| A-22 | **Confirmed** | The BFF forwards the end user's IP in `X-Forwarded-For`; the API trusts it only from the BFF/ingress network (`ForwardedHeaders:KnownNetworks` per environment, ST-1.05/ST-1.15) |
+| A-23 | **Approved** | The Problem Details catalog includes the generic codes of §13.1 (`unauthenticated`, `forbidden`, `method-not-allowed`, `conflict`, `unsupported-media-type`, `internal-error`, `error`) |
+| A-24 | **Approved** | Problem `type` URIs are `https://alquimio.net/problems/{code}` |
+
+### 14.1 Assumptions from this response
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-25 | Until a module needs a secret, the required-secret list for A-21 is empty (readiness passes); each module that consumes a Key Vault reference adds its setting name to the list (e.g., the ACS email connection in ST-1.22) | A-21; no secrets are consumed yet |
+| A-26 | Doc 16 §3 (error catalog) is updated to list the A-23 codes and the A-24 URI, because the owner approved them | A-23, A-24 |
