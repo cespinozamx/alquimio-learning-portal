@@ -19,7 +19,7 @@ Branch: `feature/phase-1-foundations`. Progress and evidence: `docs/engineering/
 | `apps/web/` | Next.js (React + TypeScript) web app and BFF (ADR-003, ADR-014) | ST-1.03, ST-1.24 |
 | `packages/` | Shared TypeScript packages (generated API client, i18n, design tokens) reused by the R2 Expo app | ST-1.09, ST-1.24 |
 | `infra/` | Bicep + azd (ADR-010) | ST-1.04..06 |
-| `tests/` | .NET test projects and the authorization matrix | ST-1.10, ST-1.17 |
+| `tests/` | .NET test projects, architecture rules (`tests/Alquimio.ArchitectureTests/README.md`) and the authorization matrix | ST-1.10, ST-1.17 |
 | `docs/` | Discovery (`docs/discovery`), engineering notes (`docs/engineering`), spikes (`docs/spikes`) | — |
 
 ## Commands

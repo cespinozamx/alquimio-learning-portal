@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Architecture conformance tests (ST-1.10, NFR-MNT-02, ADR-001, ADR-015). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- xUnit v3 test projects are executables, run by Microsoft.Testing.Platform (global.json "test.runner"). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Shouldly" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Alquimio.Api\Alquimio.Api.csproj" />
+    <!-- Framework-free BuildingBlocks is not referenced by the host yet (modules will reference it). -->
+    <ProjectReference Include="..\..\src\BuildingBlocks\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\Fixtures\Alquimio.ArchitectureFixtures\Alquimio.ArchitectureFixtures.csproj" />
+  </ItemGroup>
+
+</Project>

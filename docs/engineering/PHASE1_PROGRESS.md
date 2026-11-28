@@ -153,3 +153,19 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 |---|---|
 | Lockfile integrity hashes | 383 of 563 `package-lock.json` entries carry `sha1` integrity (the local npm mirror serves no `sha512` for them). `npm ci` on the public registry still verifies them, but SHA-1 is weaker. Proposed for ST-1.07: refresh the lockfile hashes once from the public registry in CI (`npm install --package-lock-only`), review the diff, commit |
 | Config formatter file | `.prettierignore` gained one line (the generated `packages/api-client/src/schema.d.ts`); no lint or format rule was weakened |
+
+## Report 6 — 2026-11-28 (ST-1.10 closed)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.10 | Architecture tests | **Done** | `tests/Alquimio.ArchitectureTests` (ArchUnitNET, R-2): module boundaries (only `Contracts`, never the host), layer allowlists (Domain/Application/Contracts), Infrastructure ↛ Endpoints, BuildingBlocks independence, layer namespaces, module-assembly namespaces, every `src/Modules` project analysed, and ADR-015 endpoint declarations (registered named policy or `AllowAnonymous`, group policies honoured). Every rule is proven against `tests/Fixtures/Alquimio.ArchitectureFixtures` (generic arguments, base types, attributes, method bodies). Health and OpenAPI endpoints now declare `AllowAnonymous` |
+
+**Phase 1 progress:** ≈ **15 %** (≈ 8.3 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | 0 warnings, 0 errors (7 .NET projects) |
+| 2. Tests | `dotnet test --solution Alquimio.slnx` → **53/53** (15 architecture + 34 API + 4 BuildingBlocks). RED first: host endpoints without declarations failed. Mutations: disabling the Application allowlist or the policy-existence check fails 3 tests |
+| 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** → fixed: H1 types outside layer namespaces and module assemblies with foreign namespaces; H2 denylist → allowlist, modules ↛ host; H3 module projects must be analysed; M4 more dependency kinds; M5 Infrastructure ↛ Endpoints; M6 non-route endpoints reported; M7 policy must be registered; group policy case |
+| 4. Vulnerabilities | none (7 projects); ArchUnitNET licence Apache-2.0 |
+| 5. Documentation | `tests/Alquimio.ArchitectureTests/README.md`, `CLAUDE.md` layout, `DEPENDENCIES.md`, decision log §16 (A-30 module naming, A-31 runtime fallback policy in ST-1.16) |

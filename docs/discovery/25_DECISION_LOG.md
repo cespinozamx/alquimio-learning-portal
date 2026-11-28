@@ -370,3 +370,10 @@ Push: autorizo push de feature/phase-1-foundations a origin, sin PR, al final de
 | A-27 | Turnstile runs on the Alquimio sign-up entry (BFF) before the user is sent to Auth0 sign-up, because Auth0 bot detection is Enterprise-only (SP-1). The Turnstile secret key lives in Key Vault; any client/server package it needs is requested in `DEPENDENCIES.md` at ST-1.23 | D-18, SP-1, doc 12 |
 | A-28 | `UuidV7IdGenerator` (ST-1.02) is replaced test-first in ST-1.11 by a SQL Server-ordered generator behind the same `IIdGenerator` port | D-20 |
 | A-29 | Stories already closed after QC (ST-1.01, ST-1.02, ST-1.03) and the QC'd ST-1.09 work are pushed now under P-10; ST-1.09 is pushed again when its SQL readiness check lands in ST-1.11 | P-10 |
+
+## 16. Iteration 13 — conventions fixed while building ST-1.10 (recorded 2026-11-28)
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-30 | Module code lives in namespaces/projects `Alquimio.Modules.{Module}.{Domain|Application|Infrastructure|Endpoints|Contracts}`; `Contracts` is the module's **published contract** (the only thing other modules may reference). Enforced by `tests/Alquimio.ArchitectureTests` | CLAUDE.md rules 2–3, doc 10 §1, ADR-001 |
+| A-31 | ADR-015's runtime default deny (fallback policy = authenticated user) is switched on in ST-1.16, together with JWT authentication; without an authentication scheme the fallback policy cannot challenge. Until then, the ST-1.10 test already fails the build for any endpoint without a named policy or explicit anonymous access | ADR-015, ST-1.16 |

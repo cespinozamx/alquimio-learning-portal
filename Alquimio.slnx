@@ -8,6 +8,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Alquimio.Api.Tests/Alquimio.Api.Tests.csproj" />
+    <Project Path="tests/Alquimio.ArchitectureTests/Alquimio.ArchitectureTests.csproj" />
     <Project Path="tests/Alquimio.BuildingBlocks.Tests/Alquimio.BuildingBlocks.Tests.csproj" />
+    <Project Path="tests/Fixtures/Alquimio.ArchitectureFixtures/Alquimio.ArchitectureFixtures.csproj" />
   </Folder>
+  <Folder Name="/tests/Fixtures/" />
 </Solution>

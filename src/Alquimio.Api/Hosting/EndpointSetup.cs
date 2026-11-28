@@ -33,7 +33,8 @@ internal static class EndpointSetup
     {
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            // Explicitly anonymous (ADR-015): served only in Development.
+            app.MapOpenApi().AllowAnonymous();
         }
 
         return app;
@@ -41,15 +42,17 @@ internal static class EndpointSetup
 
     /// <summary>
     /// Anonymous and not rate limited on purpose: the API ingress is internal (ADR-014) and probes come from the
-    /// platform. Responses carry only the overall status, never check names or details. ST-1.10's default-deny
-    /// policy must keep these two routes explicitly anonymous.
+    /// platform. Responses carry only the overall status, never check names or details. ST-1.10 checks that they
+    /// declare anonymous access explicitly (ADR-015 default deny).
     /// </summary>
     public static IEndpointRouteBuilder MapApiHealthChecks(this IEndpointRouteBuilder endpoints)
     {
         // Liveness: the process answers; no dependency checks (a DB outage must not restart replicas).
         endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
+            .AllowAnonymous()
             .DisableRateLimiting();
         endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains(ReadinessTag) })
+            .AllowAnonymous()
             .DisableRateLimiting();
         return endpoints;
     }

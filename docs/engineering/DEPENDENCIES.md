@@ -87,6 +87,7 @@
 | 2026-11-28 | ST-1.09 | Microsoft.AspNetCore.OpenApi | 10.0.15 | MIT | Version unchanged from R-1 |
 | 2026-11-28 | ST-1.09 | Microsoft.AspNetCore.Mvc.Testing (tests) | 10.0.15 | MIT | Version unchanged from R-2 |
 | 2026-11-28 | ST-1.09 | openapi-fetch; openapi-typescript, vitest, @types/node (dev) (`packages/api-client`) | 0.17.0; 7.13.0, 5.1.1, 26.6.6 | MIT | Versions from R-3. `openapi-typescript` peer `typescript ^5.x` overridden to 6.0.3 in the root `overrides` (D-21 a); `npm audit` 0 |
+| 2026-11-28 | ST-1.10 | TngTech.ArchUnitNET.xUnitV3 (tests) | 0.13.5 | Apache-2.0 | Version unchanged from R-2 |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.
