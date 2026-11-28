@@ -49,7 +49,7 @@ describe('i18n lint rules', () => {
   });
 
   it.each([
-    ['a string expression', "<button type=\"button\" aria-label={'Cerrar'} />"],
+    ['a string expression', '<button type="button" aria-label={\'Cerrar\'} />'],
     ['a template literal', '<abbr title={`Organización`} />'],
     ['a ternary of literals', "<img src=\"/a.png\" alt={dark ? 'Logo oscuro' : 'Logo claro'} />"],
     ['a concatenation', "<input placeholder={'Buscar ' + scope} />"],
@@ -70,7 +70,9 @@ describe('i18n lint rules', () => {
       `export function C({ done, name }: { done: boolean; name?: string }) {\n  void done;\n  return ${element};\n}\n`,
     );
 
-    expect(ruleIds.some((id) => id === 'react/jsx-no-literals' || id === 'no-restricted-syntax')).toBe(true);
+    expect(
+      ruleIds.some((id) => id === 'react/jsx-no-literals' || id === 'no-restricted-syntax'),
+    ).toBe(true);
   });
 
   it('ST-1.03 literals in non-text props and conditions pass lint', async () => {

@@ -3,18 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Alquimio web app and BFF (ADR-003, ADR-014). The app shell is added with ST-1.24.",
+  "description": "Alquimio web app and BFF (ADR-003, ADR-014): app shell with es-419/en routing and themes (ST-1.24).",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "lint": "eslint --max-warnings 0 .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.4.6",
+    "next-intl": "4.15.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "26.6.6",

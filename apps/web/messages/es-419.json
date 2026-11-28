@@ -1,0 +1,45 @@
+{
+  "Metadata": {
+    "siteName": "Alquimio"
+  },
+  "Shell": {
+    "brand": "Alquimio",
+    "homeLink": "Alquimio, ir al inicio",
+    "skipToContent": "Saltar al contenido principal",
+    "siteLinks": "Enlaces del sitio",
+    "copyright": "© {year} Alquimio Learning Platform"
+  },
+  "LanguageSwitcher": {
+    "label": "Idioma",
+    "names": {
+      "es-419": "Español",
+      "en": "English"
+    }
+  },
+  "Theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "HomePage": {
+    "metaTitle": "Inicio",
+    "metaDescription": "Aprende tecnología haciendo: cursos, laboratorios, artículos y un mentor que te acompaña.",
+    "title": "Hola, aprendiz",
+    "lead": "Aquí empieza tu camino en Alquimio. Muy pronto encontrarás cursos, laboratorios y artículos para aprender tecnología haciendo."
+  },
+  "AboutPage": {
+    "metaTitle": "Acerca de",
+    "metaDescription": "Qué es Alquimio y por qué aprender haciendo.",
+    "title": "Acerca de Alquimio",
+    "body": "Alquimio es una plataforma bilingüe para aprender tecnología con práctica real, en español latinoamericano y en inglés."
+  },
+  "Footer": {
+    "about": "Acerca de"
+  },
+  "NotFoundPage": {
+    "title": "No encontramos esta página",
+    "body": "La dirección no existe o cambió. Puedes volver al inicio y seguir desde ahí.",
+    "home": "Volver al inicio"
+  }
+}

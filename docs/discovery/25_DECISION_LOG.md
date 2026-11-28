@@ -496,3 +496,54 @@ D-28: "Estado PendingAttestation (Recommended)"
 | L7 — outbox has no claim/lease strategy for several workers | **ST-1.13** | `UPDLOCK, READPAST` or a lease column |
 | L9 — append-only `AuditEvent` is not enforced yet | **ST-1.12** | Grant test (INSERT/SELECT only) |
 | Pending owner approval | — | Delete `UuidV7IdGenerator` (+ its tests), now replaced by `SqlServerOrderedIdGenerator` (A-28); deleting files needs approval |
+
+## 20. Iteration 17 — file deletion and next story (recorded 2026-11-28)
+
+Owner answer (verbatim):
+
+```
+Aprobado borrar UuidV7IdGenerator, continúa con ST-1.24
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| P-11 | **Approved: delete** | `UuidV7IdGenerator.cs` and `UuidV7IdGeneratorTests.cs` removed (replaced by `SqlServerOrderedIdGenerator`, A-28). Closes the §19.3 pending item |
+| — | Next story | ST-1.24 (app shell), as ordered by D-23 |
+
+## 21. Iteration 18 — ST-1.24 app shell conventions (recorded 2026-11-28)
+
+No owner question was needed; these assumptions follow accepted documents and are flagged for review.
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-41 | Internal locales are BCP 47 tags `es-419` and `en` (html `lang`, `Intl`, catalogs); the URL shows the short prefixes `/es` and `/en` (next-intl custom prefixes) | Doc 07 §1 (`/es/...`), Q-04 (es-419) |
+| A-42 | The theme preference lives in the browser (`localStorage`) and a fixed inline `<head>` script applies it before the first paint, so public pages stay static (SSG); signed-in learners also store it server-side in ST-1.18. ST-1.25 allows the script by CSP hash | FR-PLT-02, ADR-013, FR-IAM-02 |
+| A-43 | Until D-09 (brand direction) the shell uses the doc 08 §2 proposed palette and the system font stack (no third-party font CDN) | Doc 08 §2-3 |
+| A-44 | The language switcher shows each language by its own name (`Español`, `English`) in both catalogs, marked with `lang` | Usability / WCAG 3.1.2 |
+| A-45 | An `About` page (`/es/acerca-de` ↔ `/en/about`) is added as the first page with a localized slug, so "the switcher keeps the page" is tested on a real slug | ST-1.24 acceptance, doc 07 §3 footer |
+
+### 21.1 Findings while building ST-1.24
+
+| Finding | Action |
+|---|---|
+| `.prettierignore` listed `src/` (for the .NET root folder), which also matched `apps/web/src` and `packages/*/src`: **Prettier never checked the TypeScript sources** since ST-1.03 | Patterns anchored to the root (`/src/`, `/tests/`, `/docs/`, `/infra/`) and the 8 affected files formatted; no rule weakened |
+| npm 12 blocks the `postinstall` script of `@swc/core` (transitive dependency of `next-intl`) | Left blocked on purpose (no install-script approval); `next build`, tests and E2E pass without it |
+| Playwright needs a Chromium build (`npx -w @alquimio/web playwright install chromium`, downloaded by `@playwright/test` itself) | Recorded in the web README; CI installs it in ST-1.07 |
+
+### 21.2 Review findings (ecc:react-reviewer, verdict APPROVE)
+
+| Finding | Action |
+|---|---|
+| H1 — `metadataBase` fell back to `http://localhost:3000`, which a production build would bake into canonical and hreflang URLs | **Fixed:** `src/config/site-url.ts` makes `next build` fail without `SITE_URL`; E2E asserts absolute URLs on the configured origin |
+| M2 — unknown URLs got Next's default 404 (no `lang`, no shell) | **Fixed:** `[locale]/not-found.tsx` + catch-all `[locale]/[...rest]`; E2E asserts 404 status, `lang` and localized text |
+| M5 — the client provider received the whole catalog | **Fixed:** only the `LanguageSwitcher` namespace reaches the client |
+| L1 — `aria-current="true"` | **Fixed:** `aria-current="page"` |
+| L3 — a silent edit of the inline theme script would break the future CSP hash | **Fixed:** `THEME_BOOTSTRAP_SCRIPT_HASH` pinned by a unit test (ST-1.25 uses it) |
+| M3 — the footer year is set at build time on static pages | **Accepted (A-46):** it refreshes on every deploy |
+| M4 — the theme select shows "System" for one frame before the stored value (the theme itself applies before paint) | **Deferred** to ST-1.18 (settings page); cosmetic |
+| L2 — next-intl sets the `NEXT_LOCALE` cookie (strictly necessary, remembers the language) | **To ST-1.19** (privacy/cookie notice lists it) |
+| L4 — no axe-core run, contrast of the tokens unverified | **ST-1.26** (axe-core in CI, NFR-A11Y-01/04) |
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-46 | The footer copyright year is computed at build time; static pages refresh it on each deploy | Review M3, ADR-013 |

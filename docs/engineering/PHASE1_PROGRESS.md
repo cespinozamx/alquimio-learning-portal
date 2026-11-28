@@ -190,3 +190,22 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 ### Pending decisions (owner)
 
 - Delete `UuidV7IdGenerator.cs` and `UuidV7IdGeneratorTests.cs` (replaced, A-28).
+
+## Report 8 — 2026-11-28 (ST-1.24 closed — first visible milestone)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.24 | App shell | **Done** | `apps/web`: `/es` (es-419) and `/en` with localized slugs (`/es/acerca-de` ↔ `/en/about`), locale negotiation in `src/proxy.ts`, language switcher keeping the page, system / light / dark themes (doc 08 tokens, `light-dark()`, pre-paint script with pinned CSP hash), layout with skip link, header, footer, "hello learner" page, localized 404, hreflang + canonical (absolute, `SITE_URL` required in production builds). All pages statically generated |
+| — | Cleanup | Done | `UuidV7IdGenerator` removed (P-11) |
+
+**Phase 1 progress:** ≈ **24 %** (≈ 13.3 of 56 engineer-days).
+
+**See it locally:** `npm run dev -w @alquimio/web` → http://localhost:3000 (redirects to `/es` or `/en`).
+
+| Step | Result |
+|---|---|
+| 1. Build | `next build` OK (SSG for both locales); `npm run lint` and `npm run typecheck` exit 0; `dotnet test` 101/101 (−4 removed UuidV7 tests) |
+| 2. Tests | Vitest **31/31** (RED first: catalogs, hreflang map, themes, `SITE_URL`, script hash). Playwright **14/14** against the production build (Chromium): redirects by browser language, html lang, hreflang/canonical, switcher, skip link, themes vs OS, localized 404 (RED first for the 404) |
+| 3. Code review | `ecc:react-reviewer`: **APPROVE**; H1, M2, M5, L1, L3 fixed; M3 accepted (A-46); M4 → ST-1.18, L2 → ST-1.19, L4 → ST-1.26 (decision log §21.2) |
+| 4. Vulnerabilities | `npm audit`: 0 vulnerabilities (re-run after a transient rate limit of the corporate feed) |
+| 5. Documentation | `apps/web/README.md` (routing, themes, commands), decision log §20-21, `DEPENDENCIES.md` installation log. Finding: `.prettierignore` had hidden all TypeScript sources from Prettier since ST-1.03; fixed |

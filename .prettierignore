@@ -1,8 +1,9 @@
 # Prettier covers the TypeScript workspaces only (ST-1.03). .NET code follows .editorconfig; docs are hand-formatted.
-docs/
-src/
-tests/
-infra/
+# Root-anchored (ST-1.24): a bare `src/` also matched apps/web/src and packages/*/src, so TypeScript was never checked.
+/docs/
+/src/
+/tests/
+/infra/
 **/*.md
 package-lock.json
 **/.next/

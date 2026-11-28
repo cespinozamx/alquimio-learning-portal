@@ -9,6 +9,8 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // next-intl's ESM build imports `next/navigation` without an extension; let Vite resolve it (ST-1.24).
+    server: { deps: { inline: ['next-intl'] } },
     // The lint-rule tests load the full Next.js ESLint config; keep CI under load from flaking.
     testTimeout: 30_000,
   },

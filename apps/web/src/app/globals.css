@@ -1,0 +1,169 @@
+/*
+ * Design tokens (doc 08 §2, proposed palette; the full token set is a Phase 2 deliverable after D-09).
+ * One value per theme with light-dark(): `color-scheme` follows the OS ("system") unless <html data-theme> forces one.
+ * Fonts: the system stack until the typography direction (D-09) is chosen; no third-party font CDN (privacy, CSP).
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg-base: light-dark(#f7f8fb, #0b1426);
+  --bg-surface: light-dark(#ffffff, #111c33);
+  --bg-raised: light-dark(#eef1f7, #1a2747);
+  --text-primary: light-dark(#0b1426, #e6eaf2);
+  --text-muted: light-dark(#4a5670, #9aa6bf);
+  --brand-primary: light-dark(#1f5fd6, #2f7bff);
+  --brand-arcane: light-dark(#6a3de8, #7c4dff);
+  --brand-gold: light-dark(#9a6b00, #e3b341);
+  --border-subtle: light-dark(#d5dbe7, #24345a);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --content-max: 80rem;
+  --reading-max: 45rem;
+  --radius: 0.5rem;
+  --focus-ring: 2px solid var(--brand-primary);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--brand-primary);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* WCAG 2.2 SC 2.4.1: hidden until focused, then the first thing on screen. */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100%;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.brand {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header__tools,
+.language-switcher ul,
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language-switcher a[aria-current='page'] {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.theme-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.theme-select select {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--reading-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.lead {
+  color: var(--text-muted);
+  font-size: 1.125rem;
+}

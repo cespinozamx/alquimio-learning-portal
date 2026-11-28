@@ -10,7 +10,8 @@ only when two modules need it). It must **not** reference any module or infrastr
 | Type | Purpose |
 |---|---|
 | `Identifiers.IIdGenerator` | `Guid NewId()`: application-generated entity keys (doc 15 §1) |
-| `Identifiers.UuidV7IdGenerator` | RFC 9562 UUIDv7 from an injected `TimeProvider` (the built-in .NET clock abstraction is used instead of a custom `IClock`) |
+| `Identifiers.SqlServerOrderedIdGenerator` | Keys that SQL Server sorts by creation millisecond (D-20; replaced the UUIDv7 generator, A-28), from an injected `TimeProvider` (the built-in .NET clock abstraction is used instead of a custom `IClock`) |
+| `Diagnostics.HealthCheckTags` | `ready` / `sql` tags shared by the host and the modules' health checks |
 
 **Data owned:** none.
 

@@ -1,0 +1,45 @@
+{
+  "Metadata": {
+    "siteName": "Alquimio"
+  },
+  "Shell": {
+    "brand": "Alquimio",
+    "homeLink": "Alquimio, go to the home page",
+    "skipToContent": "Skip to main content",
+    "siteLinks": "Site links",
+    "copyright": "© {year} Alquimio Learning Platform"
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "names": {
+      "es-419": "Español",
+      "en": "English"
+    }
+  },
+  "Theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "HomePage": {
+    "metaTitle": "Home",
+    "metaDescription": "Learn technology by doing: courses, labs, articles and a mentor at your side.",
+    "title": "Hello, learner",
+    "lead": "Your Alquimio journey starts here. Courses, labs and articles to learn technology by doing are coming soon."
+  },
+  "AboutPage": {
+    "metaTitle": "About",
+    "metaDescription": "What Alquimio is and why we learn by doing.",
+    "title": "About Alquimio",
+    "body": "Alquimio is a bilingual platform to learn technology through real practice, in Latin American Spanish and in English."
+  },
+  "Footer": {
+    "about": "About"
+  },
+  "NotFoundPage": {
+    "title": "We could not find this page",
+    "body": "The address does not exist or has changed. You can go back to the home page and continue from there.",
+    "home": "Back to the home page"
+  }
+}

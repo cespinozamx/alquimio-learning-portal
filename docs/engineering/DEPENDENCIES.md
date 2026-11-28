@@ -100,6 +100,8 @@
 | 2026-11-28 | ST-1.11 | Azure.Identity (transitive pin) | 1.21.0 | MIT | Not referenced directly: `Microsoft.Data.SqlClient` 6.1.7 brings it for managed-identity auth; pinned centrally to the R-1 version instead of 1.17.1 |
 | 2026-11-28 | ST-1.11 | Testcontainers.MsSql (tests) | 4.17.0 | MIT | Version unchanged from R-2; runs locally and in CI (D-22) |
 | 2026-11-28 | ST-1.11 | dotnet-ef (local tool) | 10.0.15 | MIT | R-5. `dotnet tool restore` installs it. The .NET 10 SDK writes the manifest to `dotnet-tools.json` at the root, not `.config/` |
+| 2026-11-28 | ST-1.24 | next-intl (`apps/web`) | 4.15.3 | MIT | Version unchanged from R-3. Its transitive `@swc/core` postinstall stays blocked by npm 12 (not needed for build or tests) |
+| 2026-11-28 | ST-1.24 | @playwright/test (`apps/web`, dev) | 1.65.1 | Apache-2.0 | Version unchanged from R-3; Chromium 1255 downloaded by `playwright install chromium` (test-only). `npm audit`: 0 vulnerabilities |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.

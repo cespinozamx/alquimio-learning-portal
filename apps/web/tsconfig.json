@@ -6,5 +6,12 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["src", "vitest.config.ts", "vitest.setup.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "next.config.ts",
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ]
 }
