@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Alquimio.Api/Alquimio.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks/Alquimio.BuildingBlocks.csproj" />
+  </Folder>
+</Solution>

@@ -243,3 +243,26 @@ Current MVP estimate: 40–53 ew (2-engineer plan) + in-browser labs 5–7 ew (D
 | D-16 | "repositorio público" | **Decided: option (b)**. The repository stays public and all discovery documents are pushed | Budget, costs, risks, ops arrangement and threat model become public. The threat model contains no secrets or exploit details (pre-push scan: no personal data or credentials found in `docs/`) |
 | G-03 | (not answered in words; identity configured on the machine as `cespinozamx`) | **Resolved** | The configured commit email is **not** a GitHub noreply address, so it will be public in commit history. Confirmation requested before pushing (G-04) |
 | G-04 | Push with the configured email, or switch to the GitHub noreply address first? | **Resolved: noreply address** (owner reconfigured `user.email` to the GitHub noreply address, then said "continúa") | Local commit author reset to the noreply identity before the first push; P-04 executed |
+
+## 10. Iteration 7 — Phase 1 implementation authorized (recorded 2026-11-28)
+
+### 10.1 Authorization received
+
+| ID | Owner instruction (verbatim excerpts) | Status | Consequence |
+|----|---------------------------------------|--------|-------------|
+| P-06 | "Autorizo formalmente el inicio de la implementación de la Fase 1" · "No ejecutes push sin autorización" · "No modifiques main directamente" · "Solicita mi autorización antes de: Incorporar dependencias externas nuevas … Desplegar recursos en Azure … Publicar código en repositorios remotos" | **Approved, with controls** | Work on branch `feature/phase-1-foundations`; local commits only; dependencies requested in `docs/engineering/DEPENDENCIES.md` |
+
+### 10.2 Assumptions
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-16 | The authorization's phrase "Fase 1 de **Sales Intelligence Platform**" is a copy error; it refers to **Alquimio Learning Platform** (the document title and all references say so) | P-06 wording |
+| A-17 | Packages already named in accepted documents (e.g., EF Core, Next.js, xUnit) still count as "new external dependencies" and need explicit approval | §6 of the authorization (conservative reading) |
+
+### 10.3 New decisions requested
+
+| ID | Decision | Options | Recommendation | Source |
+|----|----------|---------|----------------|--------|
+| **D-17** | Auth0 plan | Free (no MFA factors, 1 tenant) · **Essentials ≈ USD 35/month** (MFA factors, 3 tenants) · Professional ≈ USD 240/month | **Essentials** | `docs/spikes/SP-1-auth0-plan.md` |
+| **D-18** | Sign-up bot protection (FR-PLT-10), not available from Auth0 below Enterprise | (a) free CAPTCHA service (new external service); (b) Front Door Premium WAF bot rules (high cost); (c) rate limiting + Auth0 brute-force/IP throttling only in the MVP | **(a)** | SP-1 |
+| **D-19** | Dependency requests R-1 … R-4 (runtime, test, web packages; npm workspaces instead of pnpm; Azure CLI/Bicep/azd tooling; JSON authorization matrix) | Approve all / approve some / reject | **Approve all** | `docs/engineering/DEPENDENCIES.md` |

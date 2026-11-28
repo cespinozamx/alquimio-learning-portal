@@ -1,0 +1,33 @@
+<Project>
+  <!--
+    Shared build settings for every .NET project (ST-1.02, NFR-MNT-01).
+    Conventions: ECC rules/csharp/coding-style.md and CLAUDE.md.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Quality gates: every warning fails the build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- NuGet vulnerability audit on all (direct + transitive) packages (NFR-SEC-06). -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <!-- NU1900 = audit feed unreachable: must not fail the build on a transient outage (CI runs a separate audit step). -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- es-419 / en formatting needs real cultures (NFR-I18N-02). -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <Company>Alquimio Learning Platform</Company>
+    <Product>Alquimio Learning Platform</Product>
+  </PropertyGroup>
+</Project>

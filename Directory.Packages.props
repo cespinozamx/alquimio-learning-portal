@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Central Package Management (ST-1.02). Every NuGet version is declared here, never in a .csproj.
+    Adding a package requires the owner's prior approval (Phase 1 authorization §6) and an entry in
+    docs/engineering/DEPENDENCIES.md.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- No packages yet: awaiting dependency approval (docs/engineering/DEPENDENCIES.md). -->
+  </ItemGroup>
+</Project>

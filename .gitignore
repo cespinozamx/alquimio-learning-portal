@@ -424,3 +424,21 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+## --- Alquimio additions (ST-1.01): Node / Next.js / Playwright / local secrets ---
+.next/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+blob-report/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+.claude/settings.local.json
+.azure/
+*.pem
+*.key
+*.p12
+secrets.json
