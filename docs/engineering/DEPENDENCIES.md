@@ -1,0 +1,76 @@
+# Dependency Register & Approval Requests
+
+> Phase 1 authorization §6: **no new external dependency is added without the owner's prior approval.**
+> Each request lists the story it serves, the latest stable version found on 2026-11-27 (queried from nuget.org via
+> `dotnet package search` and from the npm registry via `npm view`), its licence, and why a built-in alternative is not enough.
+> Versions are pinned centrally (`Directory.Packages.props`, `package-lock.json`). Status: **Requested** → **Approved** / **Rejected**.
+
+## Principles applied
+
+- Prefer the .NET 10 / Node built-ins. Avoided on purpose: FluentValidation (built-in Minimal API validation), YamlDotNet (the authorization matrix uses JSON), a Key Vault configuration provider (Container Apps injects Key Vault references as environment variables), and a .NET Redis client (only the web BFF uses Redis).
+- Framework-aligned Microsoft packages stay on **10.0.x** (ADR-002), even though 11.0.0 exists.
+- Only permissive licences (MIT, Apache-2.0, BSD). One MPL-2.0 test-only package is flagged.
+
+## Request R-1 — .NET runtime packages (API, worker)
+
+| Package | Version | Licence | Story | Why needed |
+|---|---|---|---|---|
+| Microsoft.AspNetCore.OpenApi | 10.0.15 | MIT | ST-1.09 | OpenAPI 3.1 document generation (doc 16) |
+| Microsoft.EntityFrameworkCore.SqlServer | 10.0.15 | MIT | ST-1.11 | Data access to Azure SQL (ADR-006) |
+| Microsoft.EntityFrameworkCore.Design | 10.0.15 | MIT | ST-1.11 | Migrations tooling (design-time only, not shipped) |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | MIT | ST-1.16 | Validate Auth0 access tokens (ADR-014) |
+| Azure.Identity | 1.21.0 | MIT | ST-1.11, ST-1.22 | Managed Identity for SQL and email (doc 12) |
+| Azure.Monitor.OpenTelemetry.AspNetCore | 1.6.0 | MIT | ST-1.27 | OpenTelemetry → Application Insights (NFR-OBS-01) |
+| Azure.Communication.Email | 1.1.0 | MIT | ST-1.22 | Transactional email (FR-PLT-03) |
+
+## Request R-2 — .NET test packages (test projects only, never shipped)
+
+| Package | Version | Licence | Story | Why needed |
+|---|---|---|---|---|
+| xunit.v3 | 4.0.3 | Apache-2.0 | all | Test framework (doc 18) |
+| xunit.runner.visualstudio | 4.0.1 | Apache-2.0 | all | `dotnet test` runner |
+| Microsoft.NET.Test.Sdk | 18.12.0 | MIT | all | Test host |
+| Shouldly | 4.3.0 | BSD-3-Clause (verify at install) | all | Assertions (doc 18 avoids FluentAssertions' commercial licence) |
+| NSubstitute | 6.2.0 | BSD-3-Clause (verify at install) | all | Test doubles |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.15 | MIT | ST-1.09, ST-1.17 | In-memory API host (`WebApplicationFactory`) |
+| Testcontainers.MsSql | 4.17.0 | MIT | ST-1.11+ | Real SQL Server in integration tests. **Needs Docker: runs in CI, not on this machine** |
+| TngTech.ArchUnitNET.xUnitV3 | 0.13.5 | Apache-2.0 | ST-1.10 | Architecture/boundary tests (NFR-MNT-02) |
+| coverlet.collector | 10.1.1 | MIT | ST-1.29 | Coverage for the ≥ 80 % gate |
+
+## Request R-3 — Web packages (`apps/web`, npm)
+
+| Package | Version | Licence | Story | Why needed |
+|---|---|---|---|---|
+| next | 16.4.6 | MIT | ST-1.24 | Web framework (ADR-003) |
+| react, react-dom | 19.3.1 | MIT | ST-1.24 | UI runtime |
+| typescript | **6.0.3** (not 7.0.2) | Apache-2.0 | ST-1.03 | Strict typing. 6.x is proposed because the 7.x native compiler is new and lint/tooling compatibility is unproven |
+| @types/react, @types/node | 19.3.0 / 26.6.6 | MIT | ST-1.03 | Type definitions |
+| next-intl | 4.15.3 | MIT | ST-1.24 | es-419/en routing and ICU messages |
+| @auth0/nextjs-auth0 | 4.33.0 | MIT | ST-1.15 | BFF login/callback/logout/session with Auth0 (ADR-005/014) |
+| openapi-typescript, openapi-fetch | 7.13.0 / 0.17.0 | MIT | ST-1.09 | Generated typed API client in `packages/api-client` |
+| eslint, eslint-config-next | 10.15.0 / 16.4.6 | MIT | ST-1.03 | Linting, including `react/jsx-no-literals` for the i18n rule |
+| prettier | 3.10.1 | MIT | ST-1.03 | Formatting |
+| vitest, @vitejs/plugin-react, jsdom | 5.1.1 / 6.3.0 / 31.0.1 | MIT | ST-1.03 | Unit/component tests |
+| @testing-library/react, @testing-library/jest-dom | 16.3.3 / 8.0.0 | MIT | ST-1.03 | Component testing |
+| @playwright/test | 1.65.1 | Apache-2.0 | ST-1.24, ST-1.26 | E2E (doc 18) |
+| @axe-core/playwright | 4.14.0 | **MPL-2.0** (test-only, not shipped) | ST-1.26 | Accessibility checks (NFR-A11Y-01) |
+
+**Deferred (requested later with its spike):** a Redis client for the BFF session store and the Next.js cache handler. Chosen after SP-4 (ADR-013/014).
+
+## Request R-4 — Tooling and minor deviations
+
+| Item | Proposal | Why |
+|---|---|---|
+| Package manager | **npm workspaces** instead of pnpm (docs 17/21 said pnpm) | npm is already installed (corepack/pnpm are not). This avoids a new tool, with no architectural impact |
+| Azure CLI + Bicep CLI + azd | Install on the engineering machines | Needed to lint/what-if the Bicep in ST-1.04..06 (local validation only; **no deployment** without separate approval) |
+| Docker Desktop (optional) | Install for local integration tests | Without it, Testcontainers tests run only in CI |
+| Authorization matrix format | `tests/authz-matrix.json` instead of `.yaml` (ADR-015 named YAML) | Avoids a YAML parser dependency; same content. Test-fixture format only |
+
+## Approval log
+
+| Request | Requested | Decision | Date |
+|---|---|---|---|
+| R-1 | 2026-11-27 | Pending | — |
+| R-2 | 2026-11-27 | Pending | — |
+| R-3 | 2026-11-27 | Pending | — |
+| R-4 | 2026-11-27 | Pending | — |
