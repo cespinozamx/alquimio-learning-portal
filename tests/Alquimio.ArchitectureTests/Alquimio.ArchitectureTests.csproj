@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Alquimio.Api\Alquimio.Api.csproj" />
+    <ProjectReference Include="..\..\src\Alquimio.Worker\Alquimio.Worker.csproj" />
     <!-- Framework-free BuildingBlocks is not referenced by the host yet (modules will reference it). -->
     <ProjectReference Include="..\..\src\BuildingBlocks\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
     <ProjectReference Include="..\Fixtures\Alquimio.ArchitectureFixtures\Alquimio.ArchitectureFixtures.csproj" />

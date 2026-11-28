@@ -14,7 +14,7 @@ internal static class DependencyRules
     private const string BuildingBlocksWeb = "Alquimio.BuildingBlocks.Web";
     private const string BuildingBlocksPersistence = "Alquimio.BuildingBlocks.Persistence";
     private const string EntityFrameworkCore = "Microsoft.EntityFrameworkCore";
-    private const string Host = "Alquimio.Api";
+    private static readonly string[] Hosts = ["Alquimio.Api", "Alquimio.Worker"];
 
     private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Endpoints", "Contracts"];
     private static readonly string[] Frameworks = ["Microsoft.AspNetCore", EntityFrameworkCore, "Azure"];
@@ -28,11 +28,11 @@ internal static class DependencyRules
     // Attributes the compiler embeds in every assembly.
     private static readonly string[] CompilerEmbedded = ["Microsoft.CodeAnalysis", "System.Runtime.CompilerServices"];
 
-    /// <summary>A module may use another module only through its Contracts, and never the host.</summary>
+    /// <summary>A module may use another module only through its Contracts, and never a host (API, worker).</summary>
     public static IReadOnlyList<string> ModuleBoundaryViolations(Architecture architecture) =>
         Find(architecture, (source, target) =>
             Module(source) is { } from
-            && (IsIn(target, Host) || (Module(target) is { } to && from.Name != to.Name && to.Layer != "Contracts")));
+            && (IsHost(target) || (Module(target) is { } to && from.Name != to.Name && to.Layer != "Contracts")));
 
     /// <summary>
     /// Allowlists for the inner layers (Domain, Application, Contracts); Infrastructure must not use its Endpoints.
@@ -71,7 +71,7 @@ internal static class DependencyRules
     /// </summary>
     public static IReadOnlyList<string> BuildingBlocksViolations(Architecture architecture) =>
         Find(architecture, (source, target) =>
-            IsIn(source, BuildingBlocks) && (IsIn(target, ModulesRoot) || IsIn(target, Host)
+            IsIn(source, BuildingBlocks) && (IsIn(target, ModulesRoot) || IsHost(target)
                                              || IsFrameworkForbidden(source, target)));
 
     private static bool IsFrameworkForbidden(string source, string target) =>
@@ -125,6 +125,8 @@ internal static class DependencyRules
         type.Name.StartsWith('<') || CompilerEmbedded.Any(ns => IsIn(type.Namespace.FullName, ns));
 
     private static string AssemblyName(IType type) => type.Assembly.Name.Split(',')[0];
+
+    private static bool IsHost(string ns) => Hosts.Any(host => IsIn(ns, host));
 
     private static bool IsFramework(string ns) => Frameworks.Any(framework => IsIn(ns, framework));
 

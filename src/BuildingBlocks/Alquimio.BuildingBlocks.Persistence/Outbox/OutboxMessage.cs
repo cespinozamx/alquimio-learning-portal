@@ -48,4 +48,37 @@ public sealed class OutboxMessage
             NextAttemptAt = occurredAt,
         };
     }
+
+    /// <summary>Every subscriber succeeded: the message is done.</summary>
+    public void MarkProcessed(DateTimeOffset now)
+    {
+        EnsurePending();
+        ProcessedAt = now;
+    }
+
+    /// <summary>
+    /// Records a failed attempt and schedules the next one with <see cref="OutboxRetryPolicy"/>; after
+    /// <see cref="OutboxRetryPolicy.MaxAttempts"/> failures the message is dead-lettered.
+    /// </summary>
+    /// <param name="error">Handler name and exception type only, never the exception message (ADR-019).</param>
+    /// <returns><see langword="true"/> when this failure dead-lettered the message.</returns>
+    public bool RecordFailure(string error, DateTimeOffset now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(error);
+        EnsurePending();
+
+        Attempts++;
+        LastError = error.Length > LastErrorMaxLength ? error[..LastErrorMaxLength] : error;
+        DeadLettered = Attempts >= OutboxRetryPolicy.MaxAttempts;
+        NextAttemptAt = now + OutboxRetryPolicy.DelayAfter(Attempts);
+        return DeadLettered;
+    }
+
+    private void EnsurePending()
+    {
+        if (ProcessedAt is not null || DeadLettered)
+        {
+            throw new InvalidOperationException($"Outbox message {Id} is already {(DeadLettered ? "dead-lettered" : "processed")}.");
+        }
+    }
 }

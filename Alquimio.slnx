@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Alquimio.Api/Alquimio.Api.csproj" />
+    <Project Path="src/Alquimio.Worker/Alquimio.Worker.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Alquimio.BuildingBlocks.Persistence/Alquimio.BuildingBlocks.Persistence.csproj" />

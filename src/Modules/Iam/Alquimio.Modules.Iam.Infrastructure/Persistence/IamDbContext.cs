@@ -1,5 +1,6 @@
 using Alquimio.BuildingBlocks.Persistence;
 using Alquimio.BuildingBlocks.Persistence.Auditing;
+using Alquimio.BuildingBlocks.Persistence.Outbox;
 using Alquimio.BuildingBlocks.Persistence.ModelBuilding;
 using Alquimio.Modules.Iam.Domain.Consents;
 using Alquimio.Modules.Iam.Domain.DataSubjectRequests;
@@ -36,6 +37,8 @@ public sealed class IamDbContext(DbContextOptions<IamDbContext> options) : DbCon
 
         // ST-1.12: role, consent and request changes are audited in the same transaction; platform owns the table.
         modelBuilder.AddAuditTable(excludeFromMigrations: true);
+        // ST-1.13: events are written with the change that raises them (ADR-016); platform owns the tables.
+        modelBuilder.AddOutboxTables(excludeFromMigrations: true);
     }
 }
 

@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Alquimio.Api\Alquimio.Api.csproj" />
+    <ProjectReference Include="..\..\src\Alquimio.Worker\Alquimio.Worker.csproj" />
   </ItemGroup>
 
 </Project>

@@ -9,7 +9,7 @@
 | `DbContextReadinessCheck<T>` | `/health/ready`: Unhealthy when the database is unreachable **or not configured** (503, never 500); reports no details |
 | `ModelBuilding.SqlServerModelExtensions` | `datetimeoffset(3)`, enums as `varchar(32)` + CHECK, allowed-value CHECKs, JSON text + ISJSON |
 | `ModuleDesignTimeDbContextFactory<T>` | Lets `dotnet ef` (R-5) build a context without the host; the real target comes from `--connection` |
-| `Outbox.*` | `OutboxMessage`, `ProcessedMessage` and `AddOutboxTables` (ADR-016). ST-1.13 adds the dispatcher |
+| `Outbox.*` | `OutboxMessage` (retry state: `MarkProcessed`, `RecordFailure`), `OutboxRetryPolicy` (5 s doubling, max 1 h, 10 attempts, then dead-letter), `ProcessedMessage`, `AddOutboxTables` and `DbContext.AddOutboxMessage` (ADR-016, ST-1.13): a module stages the event before `SaveChanges`, so the change and the event commit together without an explicit transaction (compatible with the retry strategy) |
 | `Auditing.*` | `AuditEvent`, `AuditChange`, `AddAuditTable` and `DbContext.AddAuditEvent` (ST-1.12, NFR-AUD-01). A module context maps the table with `excludeFromMigrations: true` and stages the event before `SaveChanges`, so the change and its audit row commit together. Before/after values: opaque IDs and codes only (ADR-019) |
 | `Migrations.AppRoleMigrations` | Least-privilege grants (T-07): role `alquimio_app`, DML on each module schema, no DDL, no changes to `__EFMigrationsHistory`, append-only tables (`DENY UPDATE, DELETE`). Each module calls it from its own migration |
 

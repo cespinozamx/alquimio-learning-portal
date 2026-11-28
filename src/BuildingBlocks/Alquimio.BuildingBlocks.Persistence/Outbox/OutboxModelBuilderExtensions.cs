@@ -23,6 +23,8 @@ public static class OutboxModelBuilderExtensions
             entity.Property(message => message.Type).HasMaxLength(OutboxMessage.TypeMaxLength).IsUnicode(false);
             entity.HasJsonText(message => message.PayloadJson).IsRequired();
             entity.Property(message => message.LastError).HasMaxLength(OutboxMessage.LastErrorMaxLength);
+            // NextAttemptAt holds the dispatcher's lease: as a concurrency token it fences a dispatcher whose lease ended (ST-1.13).
+            entity.Property(message => message.NextAttemptAt).IsConcurrencyToken();
             entity.HasIndex(message => message.NextAttemptAt)
                 .HasDatabaseName("IX_OutboxMessage_Pending")
                 .HasFilter("[ProcessedAt] IS NULL AND [DeadLettered] = 0");

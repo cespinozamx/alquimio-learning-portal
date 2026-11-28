@@ -583,3 +583,46 @@ accepted documents and are flagged for review.
 | L11 — the app role can insert forged `OccurredAt`/`ActorId` (append-only ≠ tamper-proof) | **Deferred** to the Phase 1 gate review (ST-1.29): option of a server-side default/check or a hash chain |
 | L12 — db_owner/db_ddladmin membership would bypass the grants | **To ST-1.05/06:** a deployment check that the API identity is only in `alquimio_app` |
 | L8 — CRLF in generated snapshots | `.gitattributes` normalizes to LF on commit |
+
+## 23. Iteration 20 — audit table location (recorded 2026-11-28)
+
+Owner answer (verbatim):
+
+```
+Decisión pendiete: (a) y continúa por favor
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| D-29 | **Approved: (a)** | `AuditEvent` stays in the `platform` schema (doc 15 unchanged), append-only through the object-level `DENY UPDATE, DELETE`; the mutation-tested grant tests are the safety net if a migration ever recreates the table. Closes §22.1 M6 |
+| — | Next story | ST-1.13 (outbox + worker dispatcher) |
+
+## 24. Iteration 21 — ST-1.13 outbox and worker (recorded 2026-11-28)
+
+No owner question was needed; these assumptions follow ADR-016 and doc 10 and are flagged for review.
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-52 | The worker is a separate host, `src/Alquimio.Worker` (the "Background Worker" container of doc 10), built on the ASP.NET Core shared framework only to answer `/health/live` and `/health/ready`; no new packages. Its managed identity is a member of `alquimio_app` only (A-47) | Doc 10, doc 17 (worker container), ADR-016 |
+| A-53 | Messaging contracts live in the framework-free `Alquimio.BuildingBlocks.Messaging` (`IDomainEvent` with a static `EventType`, `IMessageHandler`, `MessageHandler<T>`, `IEventBus`); the in-process bus and dispatcher live in `Platform.Infrastructure.Messaging` (Platform owns the outbox tables). Names avoid the reserved `EventHandler` suffix (CA1711) | ADR-016, CLAUDE.md rule 3 |
+| A-54 | Claims are leases, not locks: one `UPDATE … WITH (ROWLOCK, UPDLOCK, READPAST)` moves `NextAttemptAt` 5 minutes ahead (batch 20). `NextAttemptAt` is the concurrency token that fences a dispatcher whose lease ended. No schema change was needed | ST-1.11 review L7, ADR-016 |
+| A-55 | A message with **no subscriber is a failure** (retried, then dead-lettered with the alert), never silently completed; every published event type must have a handler registered in the worker | ST-1.13 review H1 (no lost events) |
+| A-56 | "Handler runs once per message under retry" means: a handler that succeeded is recorded in `ProcessedMessage` and not run again when another handler of the same message fails. A crash between a handler's work and that record, or a handler slower than the lease, can repeat it, so handlers stay idempotent (ADR-016 at-least-once) | ADR-016, review M1 |
+| A-57 | The dead-letter **alert signal** is the counter `alquimio.outbox.dead_lettered` (meter `Alquimio.Outbox`, tag `event.type`) plus an Error log (event 1302); ST-1.27 exports it with OpenTelemetry and creates the Azure Monitor alert (doc 17 §8 lists "dead-lettered outbox messages") | Doc 17 §8, ST-1.27 |
+| A-58 | ST-1.11 review M2 (retry strategy vs. user transactions) is closed without a unit-of-work helper: a module stages its change, audit row and events in **one** `SaveChanges`, which is already one transaction and compatible with `EnableRetryOnFailure` | ADR-016, A-48 |
+| A-59 | Polling: next round at once after a full batch, 5 s while events flow, 60 s when idle, 5 s after a failed round. Dev scale-to-zero outside working hours is infrastructure (ST-1.05/06) | ADR-016 |
+
+### 24.1 Review findings (ecc:csharp-reviewer, verdict REQUEST CHANGES → fixed)
+
+| Finding | Action |
+|---|---|
+| H1 — events without a subscriber were marked processed (lost) | **Fixed (A-55)** + test |
+| H2 — a slow batch could outlive the lease with no fencing | **Fixed (A-54):** concurrency token on `NextAttemptAt` and lease check before each message; tests for both races (mutation-checked) |
+| M1 — shutdown could cancel the bookkeeping after a handler succeeded | **Fixed:** `ProcessedMessage` and outcome writes ignore cancellation; limits documented (A-56) |
+| M2 — a failed handler's tracked changes could be committed by the next save | **Fixed:** discarded on failure; one message per clean tracker; test. A per-handler DI scope is revisited when the first real handlers land |
+| M3 — every `DbUpdateException` counted as a handler failure | **Fixed:** duplicate key (2627/2601) = success; other database errors are infrastructure failures that do not burn an attempt; test |
+| M4 — one failing save aborted the whole round | **Fixed:** failures are per message |
+| M5 — a failed round waited 60 s | **Fixed:** 5 s |
+| L1 — `OUTPUT` without `INTO` breaks if a trigger is added | Comment in `OutboxClaims`; the table must stay trigger-free |
+| L2, L4, L5 — no cross-message ordering guarantee; DI and architecture rules correct; worker test timing generous | Noted; no change |
+| L3 — handler authors must keep PII out of exception messages | Documented in the worker README |

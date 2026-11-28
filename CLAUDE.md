@@ -14,6 +14,7 @@ Branch: `feature/phase-1-foundations`. Progress and evidence: `docs/engineering/
 | Path | Contents | Story |
 |---|---|---|
 | `src/Alquimio.Api/` | ASP.NET Core host of the modular monolith (ADR-001) | ST-1.09 |
+| `src/Alquimio.Worker/` | Background worker host: outbox dispatcher (ADR-016) and health probes | ST-1.13 |
 | `src/BuildingBlocks/` | Cross-cutting primitives shared by modules (results, errors, outbox abstractions) | ST-1.09, ST-1.13 |
 | `src/Modules/<Module>/` | One bounded context per folder, layered Domain → Application → Infrastructure → Endpoints | ST-1.11+ |
 | `apps/web/` | Next.js (React + TypeScript) web app and BFF (ADR-003, ADR-014) | ST-1.03, ST-1.24 |

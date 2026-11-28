@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Background worker host (doc 10 "Background Worker", ADR-016, ST-1.13): dispatches the outbox to in-process handlers.
+    A Web host only for the /health probes of Container Apps; it serves no API. Shared framework only, no new packages.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\BuildingBlocks\Alquimio.BuildingBlocks.Persistence\Alquimio.BuildingBlocks.Persistence.csproj" />
+    <ProjectReference Include="..\Modules\Platform\Alquimio.Modules.Platform.Infrastructure\Alquimio.Modules.Platform.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

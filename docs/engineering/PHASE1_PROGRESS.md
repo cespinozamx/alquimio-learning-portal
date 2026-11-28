@@ -228,4 +228,21 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 
 ### Pending decisions (owner)
 
-- M6: keep the audit table in `platform` (current, doc 15) or move it to its own `audit` schema.
+- ~~M6: audit table schema~~ → **D-29 (a)**: stays in `platform` (decision log §23).
+
+## Report 10 — 2026-11-28 (ST-1.13 closed — EP-01 foundations stories ST-1.11..13 done)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.13 | Outbox + worker dispatcher | **Done** | `AddOutboxMessage` stages events in the module's own `SaveChanges` (atomic, tested with rollback); new host `src/Alquimio.Worker` (dispatcher loop, health probes); lease-based claims (`UPDLOCK, READPAST`) fenced by a concurrency token; in-process bus with per-handler idempotency (`ProcessedMessage`); back-off 5 s doubling (max 1 h), 10 attempts, dead-letter → counter `alquimio.outbox.dead_lettered` + Error log (alert rule in ST-1.27); events without a subscriber are retried, never dropped |
+| — | ST-1.11 deferred items | Closed | M2 (A-58), M4 (Iam maps outbox and audit tables excluded from its migrations), L7 (A-54) |
+
+**Phase 1 progress:** ≈ **30 %** (≈ 16.8 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build -c Release` 0 errors; the only warnings are NU1900 (corporate feed timed out serving vulnerability data) |
+| 2. Tests | `dotnet test --solution Alquimio.slnx` → **148/148** (82 SQL Server integration, 3 consecutive green runs). RED first (compile), then mutations, each failing its test: ignoring `ProcessedMessage`, no lease, no alert metric, no concurrency token, no lease check, no discard of failed-handler changes, no duplicate-key handling |
+| 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** → H1, H2, M1–M5 fixed, L1/L3 documented (decision log §24.1) |
+| 4. Vulnerabilities | No new packages. `dotnet list package --vulnerable` could not complete: the corporate feed timed out / closed the connection (retry pending) |
+| 5. Documentation | `src/Alquimio.Worker/README.md` (new), READMEs of BuildingBlocks, BuildingBlocks.Persistence, Platform, Iam; `CLAUDE.md` layout; decision log §23 (D-29) and §24 (A-52..A-59) |

@@ -11,9 +11,16 @@ internal static class Architectures
 {
     private const string AssemblyPrefix = "Alquimio.";
 
-    /// <summary>Everything the API host ships: the host and every Alquimio assembly it references (modules included).</summary>
+    /// <summary>
+    /// Everything the hosts ship: the API and the worker (ST-1.13), and every Alquimio assembly they reference (modules
+    /// included).
+    /// </summary>
     public static IReadOnlyList<Assembly> PlatformAssemblies { get; } =
-        ReferenceClosure(typeof(Program).Assembly).Append(typeof(IIdGenerator).Assembly).Distinct().ToList();
+        ReferenceClosure(typeof(Program).Assembly)
+            .Concat(ReferenceClosure(typeof(Alquimio.Worker.WorkerHost).Assembly))
+            .Append(typeof(IIdGenerator).Assembly)
+            .DistinctBy(assembly => assembly.FullName)
+            .ToList();
 
     public static Architecture Platform { get; } = Load(PlatformAssemblies);
 

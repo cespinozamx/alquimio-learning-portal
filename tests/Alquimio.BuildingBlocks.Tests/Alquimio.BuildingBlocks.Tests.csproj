@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Unit tests for Alquimio.BuildingBlocks (ST-1.02: first test project; doc 18 test pyramid). -->
+  <!-- Unit tests for Alquimio.BuildingBlocks and the pure parts of BuildingBlocks.Persistence (ST-1.02, ST-1.13; doc 18 test pyramid). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!-- xUnit v3 test projects are executables, run by Microsoft.Testing.Platform (global.json "test.runner"). -->
@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BuildingBlocks\Alquimio.BuildingBlocks\Alquimio.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Alquimio.BuildingBlocks.Persistence\Alquimio.BuildingBlocks.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

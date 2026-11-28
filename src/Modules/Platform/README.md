@@ -6,7 +6,7 @@ feature flags.
 | Project | Contents |
 |---|---|
 | `Alquimio.Modules.Platform.Domain` | `FeatureFlag`. `AuditEvent` is shared in `Alquimio.BuildingBlocks.Persistence.Auditing` (ST-1.12), like the outbox |
-| `Alquimio.Modules.Platform.Infrastructure` | `PlatformDbContext` (schema `platform`) and migrations, including the outbox and audit tables and the application-role grants |
+| `Alquimio.Modules.Platform.Infrastructure` | `PlatformDbContext` (schema `platform`) and migrations, including the outbox and audit tables and the application-role grants; `Messaging` (outbox dispatcher, ST-1.13) |
 | `Alquimio.Modules.Platform.Endpoints` | `PlatformModule` (composition root). The audit viewer (FR-PLT-05) needs the PlatformAdmin + MFA policy (ST-1.17) |
 
 ## Public contracts
@@ -37,4 +37,10 @@ A module audits a change in the **same transaction** as the change: its context 
 (ADR-019). The correlation id is the W3C trace id of the request. Admin actions are wired with their stories: role changes
 (ST-1.21), data-subject requests (ST-1.20), consent (ST-1.19), feature flags (ST-1.28).
 
-**Stories:** ST-1.11 (persistence), ST-1.12 (audit, grants). Next: ST-1.13 (outbox dispatcher).
+## Messaging (ST-1.13)
+
+`Alquimio.Modules.Platform.Infrastructure.Messaging` holds the outbox dispatcher that the worker host runs
+(`src/Alquimio.Worker/README.md`): lease-based claims, the in-process `IEventBus` with per-handler idempotency
+(`ProcessedMessage`), back-off and dead-letter with the `alquimio.outbox.dead_lettered` alert signal.
+
+**Stories:** ST-1.11 (persistence), ST-1.12 (audit, grants). ST-1.13 (outbox dispatcher).
