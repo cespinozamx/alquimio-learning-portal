@@ -74,7 +74,7 @@ Boundaries: **B1** Internet → Edge · **B2** Edge → Web/BFF · **B3** BFF �
 | T-06 | B3 | **E**levation: role self-assignment or a single rogue admin | Only PlatformAdmin assigns roles; at least 2 PlatformAdmins; every change audited; staff require MFA (`amr`) | Domain tests, audit assertions |
 | T-07 | B4 | **T**ampering / **R**epudiation: audit log altered | App SQL user has INSERT/SELECT only on `platform.AuditEvent` | Migration test checks grants |
 | T-08 | B4 | **I**nformation disclosure: SQL injection | EF Core parameterized queries; raw SQL banned by analyzer except in reviewed migrations | Analyzer rule + review |
-| T-09 | B1 | **D**enial of service / sign-up abuse | Front Door WAF managed rules; ASP.NET Core rate limiter (per IP and per user); Auth0 attack protection (plan-dependent, spike S1); FR-PLT-10 | Load test (Phase 7), config review |
+| T-09 | B1 | **D**enial of service / sign-up abuse | Front Door WAF managed rules; ASP.NET Core rate limiter (per IP and per user); Auth0 attack protection on Essentials (brute-force / IP throttling; bot detection is Enterprise-only, SP-1); **Cloudflare Turnstile bot challenge on sign-up (D-18)**; FR-PLT-10 | Load test (Phase 7), config review |
 | T-10 | B4 | **I**nformation disclosure: secrets leakage | Key Vault + Managed Identity; GitHub secret scanning + push protection; no secrets in IaC parameters | CI secret scan, IaC review |
 | T-11 | all | **I**nformation disclosure: PII in logs and traces | Structured logging with opaque IDs; redaction processor in OpenTelemetry | Log-output unit tests |
 | T-12 | B1 | **T**ampering: dependency or supply-chain compromise | Lock files, Dependabot, vulnerable-package gates, GitHub Actions pinned by SHA, OIDC deploy (no stored cloud credentials) | CI gates |

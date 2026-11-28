@@ -66,7 +66,7 @@
 | ST-1.20 | Data-subject requests: submit, admin queue, status updates, email on completion | FR-IAM-04 (manual, Q-16), ADR-019 | Request idempotent by key; only PlatformAdmin sees the queue; completion audited and emailed | E1+E2 | 2 | ST-1.19, ST-1.22 |
 | ST-1.21 | Role administration (API + minimal admin UI) with last-PlatformAdmin guard | FR-IAM-05, T-06 | Assign/revoke audited; removing the last PlatformAdmin is rejected; non-admins get 403 | E1+E2 | 2 | ST-1.17 |
 | ST-1.22 | Transactional email (Azure Communication Services), localized templates, SPF/DKIM/DMARC | FR-PLT-03, R-24 | Test email in both locales delivered; DMARC record passes validation | E1 | 1.5 | ST-1.05 |
-| ST-1.23 | Sign-up abuse protection | FR-PLT-10, T-09 | Bot challenge on sign-up; rate limits on auth-adjacent endpoints verified | E2 | 1 | ST-1.14 |
+| ST-1.23 | Sign-up abuse protection | FR-PLT-10, T-09, D-18 | Cloudflare Turnstile bot challenge on sign-up (secret in Key Vault, A-27); rate limits on auth-adjacent endpoints verified | E2 | 1 | ST-1.14 |
 
 ### Plan step 7 — Web skeleton
 

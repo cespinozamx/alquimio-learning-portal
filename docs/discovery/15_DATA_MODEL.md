@@ -8,7 +8,7 @@
 | Topic | Convention |
 |---|---|
 | Schemas | One per module: `iam`, `platform` (Phase 1); `content`, `academy`, `labs`, `engagement`, `mentor` reserved |
-| Keys | `uniqueidentifier` generated in the application as **UUIDv7** (time-ordered, avoids index fragmentation); `bigint identity` only for append-only logs |
+| Keys | `uniqueidentifier` generated in the application (`IIdGenerator`), with the creation timestamp placed where **SQL Server sorts `uniqueidentifier` first** (its last 6 bytes), so inserts are sequential and the clustered index does not fragment (D-20 = a). A plain RFC 9562 UUIDv7 would not be sequential in SQL Server, which sorts `uniqueidentifier` from its last bytes. `bigint identity` only for append-only logs |
 | Time | `datetimeoffset(3)`, always UTC; column suffix `At` (`CreatedAt`) |
 | Strings | `nvarchar` with explicit length; locale codes `varchar(10)` (`es-419`, `en`) |
 | Enums | Stored as `varchar(32)` strings (readable, migration-safe) with a CHECK constraint |

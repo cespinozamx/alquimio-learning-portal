@@ -15,9 +15,10 @@
 | Front Door Standard (CDN + WAF) | $0 (skip in dev) | $35–80 | Base fee + traffic |
 | App Insights / Log Analytics | $0–10 | $10–50 | Sampling + retention tuning |
 | Key Vault, App Configuration | $1–5 | $2–40 | App Configuration Standard is optional (in-DB flags in MVP) |
-| Auth0 (D-05a) | $0 | $0 on the free plan if it covers 500 MAU and staff MFA; otherwise a paid tier (verify in Phase-1 spike) | Must stay inside the $500 warning level |
+| Auth0 (D-05a, D-17) | $0 here (dev/staging tenants are covered by the single Essentials subscription counted in prod) | ≈ $35 (**Essentials**, approved D-17: MFA factors, 3 tenants) | Free plan lacks MFA factors and has 1 tenant (SP-1) |
+| Cloudflare Turnstile (D-18) | $0 | $0 (free tier) | Sign-up bot challenge (FR-PLT-10) |
 | Email (Communication Services) | ~$0 | $1–10 | Low volume |
-| **Subtotal** | **≈ $5–120** | **≈ $150–580** | |
+| **Subtotal** | **≈ $5–120** | **≈ $185–615** (incl. Auth0 Essentials ≈ $35) | |
 
 Third-party: video host $0–100/month depending on provider (YouTube unlisted free; Vimeo/Mux paid); Figma, GitHub plans; Rive (avatar tooling); illustrator commission (one-off, quote needed).
 
@@ -57,9 +58,11 @@ Inputs: 500 MAU at 12 months (Q-05, F-02), ceiling USD 500–1,000/month (Q-12),
 | Dev + staging (scale to zero) | ≈ 5–60 |
 | Video (YouTube, Q-17) | 0 |
 | In-browser labs (Pyodide, DuckDB-WASM; static files) | ≈ 0 |
+| Auth0 Essentials (D-17) | ≈ 35 |
+| Cloudflare Turnstile (D-18) | 0 |
 | Mentor L2/L3 (R2 only): 500 MAU → ≈ 6,000 turns | ≈ 6 (Haiku 5.5) · ≈ 100 (Sonnet 5.5) · ≈ 200 (Opus 5.5) |
-| **MVP total (no AI chat)** | **≈ 155–410**, below the $500 warning level |
-| **R2 total (with mentor)** | **≈ 160–610**, within the $1,000 ceiling for every tier |
+| **MVP total (no AI chat)** | **≈ 190–445**, below the $500 warning level (updated 2026-11-28 with Auth0 Essentials) |
+| **R2 total (with mentor)** | **≈ 195–645**, within the $1,000 ceiling for every tier |
 
 Because there is no free credit, dev/staging should stay scaled to zero outside working hours, and the $250 budget alert is the first signal.
 

@@ -344,3 +344,29 @@ Owner answer (verbatim): "D-21 aprobar opción "a", A-21 aprobado, A-22 confirma
 |----|-----------|-------|
 | A-25 | Until a module needs a secret, the required-secret list for A-21 is empty (readiness passes); each module that consumes a Key Vault reference adds its setting name to the list (e.g., the ACS email connection in ST-1.22) | A-21; no secrets are consumed yet |
 | A-26 | Doc 16 §3 (error catalog) is updated to list the A-23 codes and the A-24 URI, because the owner approved them | A-23, A-24 |
+
+## 15. Iteration 12 — pending decisions answered (recorded 2026-11-28)
+
+Owner answer (verbatim):
+
+```
+D-20: opción (a)
+D-17: Essentials, agregar al presupuesto (doc 23)
+D-18: opción (a) con Cloudflare Turnstile
+Push: autorizo push de feature/phase-1-foundations a origin, sin PR, al final de cada historia tras el QC
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| D-20 | **Approved: option (a)** | Keys stay application-generated `uniqueidentifier`s behind `IIdGenerator`, but the bytes are laid out so SQL Server's sort order follows creation time (like EF Core's `SequentialGuidValueGenerator`). They are no longer strict RFC 9562 UUIDv7. Doc 15 §1 updated |
+| D-17 | **Approved: Auth0 Essentials** (≈ USD 35/month: 3 tenants, MFA factors) | Added to doc 23 (§1 and §4 totals) |
+| D-18 | **Approved: option (a), Cloudflare Turnstile** | A free CAPTCHA service (new external service) on sign-up for FR-PLT-10 / T-09 / ST-1.23. Doc 12 T-09 and backlog ST-1.23 updated |
+| P-10 | **Approved: push** | `git push origin feature/phase-1-foundations` at the end of each story, after its QC. **No Pull Request**, never `main`. Before each push: tests green, and the outgoing diff checked for secrets and internal URLs |
+
+### 15.1 Assumptions from this response
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-27 | Turnstile runs on the Alquimio sign-up entry (BFF) before the user is sent to Auth0 sign-up, because Auth0 bot detection is Enterprise-only (SP-1). The Turnstile secret key lives in Key Vault; any client/server package it needs is requested in `DEPENDENCIES.md` at ST-1.23 | D-18, SP-1, doc 12 |
+| A-28 | `UuidV7IdGenerator` (ST-1.02) is replaced test-first in ST-1.11 by a SQL Server-ordered generator behind the same `IIdGenerator` port | D-20 |
+| A-29 | Stories already closed after QC (ST-1.01, ST-1.02, ST-1.03) and the QC'd ST-1.09 work are pushed now under P-10; ST-1.09 is pushed again when its SQL readiness check lands in ST-1.11 | P-10 |
