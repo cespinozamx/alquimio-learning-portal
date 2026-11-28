@@ -1,0 +1,39 @@
+# DISCOVERY RESPONSE — Alquimio.NET
+
+## 1. Aprobación pendientes
+
+P-01: Confirm ADR-001 - Modular monolith with Clean Architecture per module
+      Confirm ADR-002 - .NET 10
+      Confirm ADR-012 - Markdown sin MDX
+P-02: ADR-013 - APPROVED
+      ADR-014 - APPROVED
+      ADR-015 - APPROVED
+      ADR-016 - APPROVED
+      ADR-017 - APPROVED
+      ADR-018 - APPROVED
+      ADR-019 - APPROVED
+      ADR-020 - APPROVED
+D-14 : APPROVED
+D-15 : APPROVED
+
+P-04 : AUTORIZED - git repo: https://github.com/cespinozamx/alquimio-learning-portal
+P-05 : AUTORIZED
+
+## 2. Instrucciones
+
+Utiliza estas respuestas como fuente oficial de decisiones del proyecto.
+
+No inventes respuestas para preguntas pendientes.
+
+Conserva la trazabilidad de cada pregunta y decisión.
+
+Solicito que consolides la información y actualices los documentos de Product Discovery.
+
+Antes de avanzar, presenta un resumen de:
+- Respuestas recibidas.
+- Decisiones aprobadas.
+- Decisiones modificadas.
+- Decisiones pendientes.
+- Supuestos identificados.
+
+No comiences la implementación de código.

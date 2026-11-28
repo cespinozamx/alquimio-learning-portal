@@ -1,0 +1,245 @@
+# 25 — Decision Log (official source of project decisions)
+
+> Phase 0 · Iteration 2 · Recorded 2026-11-27 · [Index](README.md)
+> **Source:** product owner's "Discovery Response", 2026-11-27. Owner answers are recorded **verbatim** (column "Answer").
+> Interpretation, impact and follow-ups are kept in separate columns so the original answer is never altered.
+> Status legend: **Answered** · **Partially answered** (a follow-up is needed) · **Approved** · **Modified** · **Pending**.
+
+## 1. Answers to open questions
+
+| ID | Question (short) | Answer (verbatim) | Status | Impact / interpretation | Docs updated |
+|----|------------------|-------------------|--------|--------------------------|--------------|
+| Q-01 | Team | "1 enginner and 1 designer role and 2 authors" | **Superseded by F-03 (iteration 3): 2 engineers** | Capacity is **half** the planning assumption (2 engineers). The roadmap must be re-baselined (D-13) | 20, 22, 24 |
+| Q-02 | Azure subscription / credits | "Yes with usd. 200 of credits" | Answered | $200 credit (A-03: assumed to be the time-limited new-account credit) covers early dev only; the monthly budget comes from Q-12 | 23 |
+| Q-03 | Existing content | "No" | Answered | All launch content is new. R-01 (content bottleneck) stays the top risk. The Git-based interim authoring path (doc 20) is required | 14, 22 |
+| Q-04 | Spanish variant | "neutral Latin American (es-419)" | Answered | Locale codes are `es-419` and `en`. URLs stay `/es/` and `/en/` (A-07) | 08, 10 |
+| Q-05 | Audience & region | "Audience: 500 users and EastUS for Region" | Answered | 500 users is the sizing baseline (A-04: interpreted as MAU at 12 months). Primary region **East US** | 04, 10, 23 |
+| Q-06 | Launch technologies | "Data Engineering, Microsoft Fabric, Azure Databricks, AI, .NET, DevOps and Agile Process" | Answered | Defines the taxonomy and the in-browser lab runtimes (D-08a). Fabric/Databricks labs can't run in-browser | 07, 14, 10, 19 |
+| Q-07 | User interviews | "Yes" | Answered | 5–8 interviews scheduled before Phase 2 design work | 05, 20 |
+| Q-08 | Trademark & domain | "Yes, is my domain (https://wwww.alquimio.net)" | **Partially answered** | Domain ownership is confirmed: `alquimio.net` (A-08: "wwww" is read as a typo). **Trademark clearance is not stated** → follow-up F-01 to your lawyer | 22 |
+| Q-09 | GitHub login | "Yes" | Answered | GitHub sign-in is **required at launch**. This breaks the condition attached to D-05 → **D-05a pending** | 03, 11 |
+| Q-10 | Legal review | "I have a lawer" | Answered | Lawyer reviews privacy policy, terms, age policy, trademark (F-01) | 22 |
+| Q-11 | ".NET" in name | "No, use only "Alquimio Learning Platform"" | Answered | **Product renamed to "Alquimio Learning Platform"** in all docs. The domain `alquimio.net` is unchanged | all |
+| Q-12 | Monthly budget ceiling | "USD. 500 - 1000" | Answered | NFR-COST-01: Azure budget alerts at $500 (warning) and $1,000 (ceiling) per month for platform + AI (A-05) | 04, 23 |
+| Q-13 | Content reviewer | "I have a content reviewer" | Answered | Separation of duties is feasible. R-20 is reduced. A-06: one reviewer covers both locales | 05, 22 |
+| Q-14 | Ops / on-call owner | "Me" | Answered | Product owner is the ops owner → alerting must be low-noise; on-call is best-effort (consistent with 99.5 % in D-10). See A-01 | 04, 22 |
+| Q-15 | Minimum age | "18 years old" | Answered | New FR-IAM-08: adult-only age attestation at sign-up; terms reviewed by lawyer | 03 |
+| Q-16 | Manual export/delete at MVP | "Yes" | Answered | FR-IAM-04 becomes admin-assisted in the MVP and automated in R2 (scope reduction) | 03, 19 |
+| Q-17 | Video host | "YouTube free (I have a premium subscription)" | Answered | ADR-011 → YouTube, embedded via privacy-enhanced mode, behind consent. The owner's Premium subscription does **not** remove ads for learners (A-09) | 11, 22 |
+
+## 2. Decisions
+
+| ID | Decision | Recommendation presented | Owner verdict (verbatim) | Status | Consequence |
+|----|----------|--------------------------|--------------------------|--------|-------------|
+| D-01 | Business model | Free with registration; model for freemium/B2B later | "APPROVED" | **Approved** | BR-10 kept as design constraint |
+| D-02 | MVP scope + R0 + Lean levers as contingency | Full MVP with R0; Lean levers pre-approved | "APPROVED" | **Approved** | With 1 engineer, the Lean contingency is relevant immediately → see D-13 |
+| D-03 | Frontend rendering | Next.js SSR/ISR | "MODIFY - React Native (support mobile devices)" | **Modified** | React Native adopted. **Variant pending (D-03a)**, see §3 |
+| D-04 | CMS build vs buy | Build Content Core with Git fallback | "APPROVED" | **Approved** | ADR-004 Accepted |
+| D-05 | Identity provider | Entra External ID, *conditional on Q-09 = no GitHub* | "APPROVED" | **Approved, but its condition failed** (Q-09 = Yes) | **D-05a pending**, see §3 |
+| D-06 | Database | Azure SQL serverless + vectors | "APPROVED" | **Approved** | ADR-006 Accepted (incl. architect amendments) |
+| D-07 | AI platform & model tier | Foundry + `Microsoft.Extensions.AI`; tier chosen after evals | "APPROVED" | **Approved** | ADR-007 Accepted. The **model tier is still chosen later by eval** (Phase 8), as approved |
+| D-08 | Lab roadmap | L0 in MVP, L1 in R2 | "MODIFY - In-browser labs in MVP" | **Modified** | L1 in-browser labs move into the MVP. **Runtime scope pending (D-08a)** |
+| D-09 | Brand & typography | Modern Alchemy, Direction A | "APPROVED" | **Approved** | Doc 09 can be produced in Phase 2 |
+| D-10 | Availability | 99.5 % MVP, 99.9 % from R3 | "APPROVED" | **Approved** | NFR-AVAIL-01 confirmed |
+| D-11 | Hosting & IaC | Container Apps + Front Door; Bicep + azd | "APPROVED" | **Approved** | ADR-009/010 Accepted; region East US |
+| D-12 | Roadmap re-sequencing | Adjusted phases | "APPROVED" | **Approved** | Phase order kept; durations re-baselined by D-13 |
+
+## 3. New decisions raised by the answers (iteration 2; **all resolved in iteration 3, see §6**)
+
+### D-03a — Which React Native approach? (from D-03 = React Native)
+"Support mobile devices" can mean a mobile-friendly **web** experience or **native store apps** (iOS/Android). The variants differ greatly in effort for a 1-engineer team:
+
+| Variant | Description | Pros | Cons | Δ MVP effort |
+|---|---|---|---|---|
+| A. Universal Expo app (React Native + Expo Router → web, iOS, Android) | One React Native codebase; web output via React Native for Web with static rendering | One codebase; native apps available | Web SEO/SSR less mature than Next.js; code editor, Mermaid and WASM lab runtimes are web-only (WebView on native); app-store work | +6–10 ew |
+| **B. Next.js web now + Expo (React Native) app in R2, monorepo with shared TS packages** | Responsive web/PWA in MVP; React Native app later, reusing API client, domain logic, i18n, tokens | Best SEO and labs on web; no app-store work in MVP | Native app arrives later; two UI layers eventually | +0 ew in MVP (+10–15 ew in R2) |
+| C. Next.js web + Expo native app both in MVP | Two front ends in MVP | Mobile apps at launch | Heaviest scope for one engineer | +12–18 ew |
+
+**Recommendation:** **B**. It keeps your intent (React Native for mobile devices) while protecting SEO, labs and the timeline. **Decision needed from you.** Until then ADR-003 is *Modified — variant pending* and the frontend-specific documents (16, 17, ADR-013) stay gated.
+
+### D-05a — How to provide GitHub sign-in (from Q-09 = Yes)
+Entra External ID supports custom identity providers via OIDC/SAML, but **GitHub uses OAuth 2.0 without OIDC**, so it is not expected to be supported natively (to be confirmed in a Phase-1 spike).
+
+| Option | Notes |
+|---|---|
+| **A. Auth0 instead of Entra External ID** | GitHub, Google, Microsoft supported natively; free tier expected to cover 500 users (verify current limits); fastest for one engineer |
+| B. Entra External ID + self-hosted GitHub→OIDC bridge | Keeps the Microsoft stack; we operate a security-critical bridge (more ops for a one-person ops team) |
+| C. ASP.NET Core Identity + GitHub/Google/Microsoft OAuth handlers | No IdP vendor; we own account security, MFA and recovery flows |
+
+**Recommendation:** **A (Auth0)**, which re-opens D-05. **Decision needed from you.**
+
+### D-08a — Which in-browser runtimes in the MVP (from D-08 = in-browser labs in MVP)
+The launch catalog (Q-06) limits what can run in a browser:
+
+| Technology (Q-06) | In-browser feasible? | Proposed MVP lab model |
+|---|---|---|
+| Data Engineering (SQL, Python/pandas) | **Yes**: DuckDB-WASM (SQL), Pyodide (Python, pandas) | **L1 in-browser** |
+| AI (Python logic, prompt/RAG concepts) | Partially: Pyodide for Python logic; real model calls would need a server proxy (not in MVP) | L1 (logic) + L0 |
+| .NET (C#) | Technically possible (WASM .NET runtime + compiler) but heavy (tens of MB download) | L0 in MVP; L1 later |
+| Microsoft Fabric, Azure Databricks | **No**: managed cloud services | L0 guided, using the learner's own trial/free workspace (A-10) |
+| DevOps (Git, YAML pipelines) | Limited (YAML validation only) | L0 (+ small L1 validators) |
+| Agile Process | Not code | Quizzes and scenario exercises |
+
+**Recommendation:** MVP L1 ships **two runtimes, SQL (DuckDB-WASM) and Python (Pyodide)**, inside a sandboxed iframe on a separate origin (e.g., `labs.alquimio.net`). Effort +5–7 ew. **Decision needed from you.**
+
+### D-13 — Re-baseline for one engineer (from Q-01)
+Current MVP estimate: 40–53 ew (2-engineer plan) + in-browser labs 5–7 ew (D-08) + D-03a delta → **45–60 ew with variant B**. With one engineer at ~80 % focus (A-01), that is **≈ 13–17 months after Phase 0**.
+
+| Option | MVP effort | MVP launch (after Phase 0) |
+|---|---|---|
+| Full MVP (as approved) | 45–60 ew | ≈ 13–17 months |
+| **Full MVP with the pre-approved Lean levers applied now (doc 19 §5) + R0 preview** | 39–51 ew | ≈ 11–14 months; R0 public preview at ≈ month 6–8 |
+
+**Recommendation:** apply the Lean levers now and keep R0. **Decision needed from you.**
+
+## 4. Follow-ups (owner actions, not decisions)
+
+| ID | Follow-up | Source |
+|----|-----------|--------|
+| F-01 | Ask your lawyer about trademark clearance for "Alquimio" / "Alquimio Learning Platform" in target markets | Q-08 |
+| F-02 | Confirm whether "500 users" is registered users or monthly active users, and at what horizon (6 or 12 months) | Q-05 |
+| F-03 | Confirm who the engineer is (you or another person), since you are also the ops owner (Q-14) | Q-01, Q-14 |
+| F-04 | Confirm the availability (hours/week) of the 2 authors and the reviewer | Q-01, Q-13 |
+
+## 5. Assumptions identified (to be validated, never treated as decisions)
+
+| ID | Assumption | Basis | Validate by |
+|----|-----------|-------|-------------|
+| A-01 | The single engineer works full-time with Claude Code + ECC at ~80 % focus | Q-01 | F-03 |
+| A-02 | The designer is available for Phase 2 (~6 weeks) and part-time after | Q-01 | Owner |
+| A-03 | The $200 is the time-limited new-account Azure credit, so it does not offset ongoing monthly cost | Q-02 | Azure portal |
+| A-04 | 500 users = MAU at 12 months after launch | Q-05 | F-02 |
+| A-05 | The $500–1,000/month ceiling covers Azure + AI + paid SaaS, excluding people | Q-12 | Owner |
+| A-06 | One content reviewer is fluent in both es-419 and English | Q-13 | Owner |
+| A-07 | URL prefixes remain `/es/` and `/en/` while content is written in es-419 | Q-04 | Default unless you object |
+| A-08 | "wwww.alquimio.net" is a typo for `www.alquimio.net` / `alquimio.net` | Q-08 | Owner |
+| A-09 | YouTube may show ads to learners on embedded videos; the owner's Premium subscription doesn't change that | Q-17 | Accepted risk R-27 |
+| A-10 | Learners can use free/trial Fabric and Databricks workspaces for L0 labs | Q-06 | Phase 5 content spike |
+| A-11 | Mentor L2/L3 stays in R2 (D-08 only moved labs, not the mentor) | D-08 | Default |
+
+---
+
+## 6. Iteration 3 — owner response (recorded 2026-11-27)
+
+### 6.1 Pending decisions resolved
+
+| ID | Owner verdict (verbatim) | Status | Consequence | Docs updated |
+|----|--------------------------|--------|-------------|--------------|
+| D-03a | "APPROVED (variant B)" | **Approved** | Next.js web (responsive/PWA) in MVP; React Native (Expo) app in R2 from a monorepo with shared TS packages. ADR-003 → Accepted (variant B) | 01, 10, 11, 20 |
+| D-05a | "APPROVED (option A)" | **Approved** | **Auth0 replaces Entra External ID** for customer identity (GitHub, Google, Microsoft, email). ADR-005 rewritten → Accepted. Entra ID is still used for Azure workload identity (Managed Identity, SQL auth) | 10, 11, 19, 20, 22, 23 |
+| D-08a | "APPROVED" | **Approved** | MVP in-browser runtimes: **SQL (DuckDB-WASM) and Python (Pyodide)** on `labs.alquimio.net`; Fabric/Databricks/.NET/DevOps labs are guided (L0) | 03, 10, 11, 19, 20 |
+| D-13 | "APPROVED (apply the Lean levers now and keep R0)" | **Approved** | All 9 Lean levers in doc 19 §5 are applied to the MVP and restored in R2 (Phase 10). R0 public preview kept | 19, 20 |
+
+### 6.2 Follow-ups answered
+
+| ID | Answer (verbatim) | Status | Consequence |
+|----|-------------------|--------|-------------|
+| F-01 | "Lawer recommendation is "Alquimio Learning Platform"" | **Closed** | Name confirmed on legal advice. Formal trademark registration status is not stated; R-09 kept at low score |
+| F-02 | "500 active users on the next 12 months" | **Closed** | Confirms A-04 (500 MAU at 12 months) |
+| F-03 | "Other person (2 enginners for the project)" | **Closed — corrects Q-01** | **Team has 2 engineers**, neither of whom is the owner. Q-01's earlier answer ("1 enginner") is superseded by this later answer. R-12 and R-28 re-scored |
+| F-04 | "40 hours/week" | **Closed** (interpretation A-12) | Editorial capacity for authors + reviewer |
+
+### 6.3 Assumptions validated
+
+| ID | Owner answer (verbatim) | Result |
+|----|-------------------------|--------|
+| A-01 | "There are 2 enginners with Claude Code + ECC (80% focus)" | **Validated as amended:** 2 engineers at 80 % focus → 1.6 ew/week |
+| A-02 | "Yes" | Validated |
+| A-03 | "No, is from my credit card" | **Rejected.** The $200 is not a free Azure credit; Azure is billed to the owner's credit card from day one. Budget ceiling Q-12 still applies |
+| A-04 | "Yes" | Validated (see F-02) |
+| A-05 | "Yes" | Validated |
+| A-06 | "Yes" | Validated |
+| A-07 | "Yes" | Validated: URLs `/es/` (es-419) and `/en/` |
+| A-08 | "Yes (www.alquimio.net)" | Validated: canonical host **`www.alquimio.net`** |
+| A-09 | "Yes" | Validated: YouTube ads accepted (R-27) |
+| A-10 | "Yes" | Validated |
+| A-11 | "Yes" | Validated: mentor L2/L3 in R2 |
+
+### 6.4 New assumption from this response
+
+| ID | Assumption | Basis | Validate by |
+|----|-----------|-------|-------------|
+| A-12 | "40 hours/week" is the **combined** editorial capacity of the 2 authors + reviewer (the conservative reading). If it is 40 h/week **each**, content is not on the critical path at all | F-04 | Owner (optional, low impact) |
+
+### 6.5 Still pending after iteration 3
+
+| ID | Item | Why still open |
+|----|------|----------------|
+| P-01 | Confirm ADR-001 (modular monolith), ADR-002 (.NET 10), ADR-012 (Markdown, no MDX) | No separate decision was requested for them |
+| P-02 | Approve ADR-013..020 (web caching/CSP, BFF trust, authorization, outbox, locale/snapshot binding, AI spend cap, retention/erasure, region/DR) | To be written next; they depend on decisions now made |
+| P-03 | Approve the Phase 1 plan (`/ecc:plan`) before any code | ECC plan gate |
+
+## 7. Iteration 4 — Phase 1 plan approved; Phase 0 close-out (recorded 2026-11-27)
+
+### 7.1 Decisions received
+
+| ID | Owner verdict (verbatim) | Status | Consequence |
+|----|--------------------------|--------|-------------|
+| P-03 | "Sí" (to the `/ecc:plan` Phase 1 plan) | **Approved** | Prerequisites (plan §3) executed: ADR-013..020 written in doc 11; docs 12, 15, 16, 17, 18 and 21 written for Phase 1 scope. **No code written; no commits made** |
+
+### 7.2 Status of pending items
+
+| ID | Item | Status |
+|----|------|--------|
+| P-01 | Confirm ADR-001, ADR-002, ADR-012 | **Pending** (owner) |
+| P-02 | Approve ADR-013..020 | **Written, awaiting approval** (doc 11) |
+| P-04 | Authorize the first commit of the discovery docs and create branch `main` (plan prerequisite 0.6) | **Pending** (owner) |
+| P-05 | Provide access: Azure subscription, Auth0 account, DNS for `alquimio.net`, GitHub repository (plan prerequisite 0.5) | **Pending** (owner) |
+
+### 7.3 New decisions raised while writing the prerequisites
+
+| ID | Decision | Options | Recommendation | Source |
+|----|----------|---------|----------------|--------|
+| **D-14** | RPO for a full regional outage (NFR-BCK-01 did not distinguish it) | (a) RPO ≈ 1 h via geo-restore, no extra cost; (b) SQL failover group to keep ≤ 15 min, ≈ +USD 60–250/month | **(a)** | ADR-020 |
+| **D-15** | Phase 1 estimate variance: bottom-up backlog is 12.4 ew vs 8.5–10 ew approved | (A) move spikes SP-2/SP-3 to Phase 5 (they need a content corpus) and Front Door to Phase 4 → 11.2 ew, ≈ 7 weeks; (B) keep the plan as approved → 12.4 ew, ≈ 8 weeks | **(A)** | Doc 21 §3 |
+
+## 8. Iteration 5 — owner response (recorded 2026-11-27)
+
+### 8.1 Decisions received
+
+| ID | Owner verdict (verbatim) | Status | Interpretation / consequence | Docs updated |
+|----|--------------------------|--------|------------------------------|--------------|
+| P-01 | "Confirm ADR-001 - Modular monolith with Clean Architecture per module / Confirm ADR-002 - .NET 10 / Confirm ADR-012 - Markdown sin MDX" | **Approved** (A-13) | ADR-001, 002, 012 → Accepted | 11 |
+| P-02 | "ADR-013 - APPROVED" … "ADR-020 - APPROVED" (each listed individually) | **Approved** | ADR-013..020 → Accepted. **All ADRs 001–020 are Accepted** | 11 |
+| D-14 | "APPROVED" | **Approved: option (a)**, the recommendation (A-14) | Regional-outage RPO ≈ 1 h via geo-restore; RPO ≤ 15 min for in-region errors; no failover group | 04, 11 |
+| D-15 | "APPROVED" | **Approved: option (A)**, the recommendation (A-14) | Phase 1 = 11.2 ew ≈ 7 weeks; SP-2/SP-3 → Phase 5; Front Door → Phase 4. Milestones: R0 ≈ month 5, MVP ≈ month 8–9, R2 ≈ month 12–15 | 17, 20, 21 |
+| P-04 | "AUTORIZED - git repo: https://github.com/cespinozamx/alquimio-learning-portal" | **Authorized, execution on hold** (§8.3) | Remote added as `origin` and fetched (read-only). Nothing committed or pushed yet | — |
+| P-05 | "AUTORIZED" | **Authorized** (A-15) | Access to Azure, Auth0, DNS and GitHub is granted in principle; the actual accounts and credentials are provided at Phase 1 start, outside the repo | 21 §4 |
+
+### 8.2 Assumptions from this response
+
+| ID | Assumption | Basis | Validate by |
+|----|-----------|-------|-------------|
+| A-13 | "Confirm ADR-…" (without the word APPROVED) is read as approval of ADR-001, 002 and 012 | P-01 wording | Owner: say so if not intended |
+| A-14 | "APPROVED" on D-14 and D-15 approves the **recommended** option, (a) and (A) respectively, as with earlier decisions | D-14, D-15 wording | Owner |
+| A-15 | P-05 authorizes access; no credentials are shared in chat or committed to the repo. They are configured directly in GitHub/Azure/Auth0 | P-05 + security principle 2 (doc 12) | Phase 1 week 0 |
+
+### 8.3 Findings while preparing P-04 (first commit)
+
+| ID | Finding | Impact | Needed from owner |
+|----|---------|--------|-------------------|
+| G-01 | The remote repo already has a commit on `main` (`8e13407 Initial commit`: README.md, MIT LICENSE, Visual Studio `.gitignore`) | The local history must be built **on top of** `origin/main`, with no force push. The remote `.gitignore` covers .NET only; Node/Next.js entries are added in Phase 1 (ST-1.01) | — (handled) |
+| G-02 | **The repository is public** (GitHub API answers without authentication) | Pushing `docs/discovery/` publishes the budget (Q-12), costs, risk register, ops arrangement (owner as sole on-call) and the security threat model | **Decision D-16** |
+| G-03 | No git author identity (`user.name`, `user.email`) is configured on this machine | A commit cannot be created | Owner configures it (or states the name/email to use) |
+
+### 8.4 New decision
+
+| ID | Decision | Options | Recommendation |
+|----|----------|---------|----------------|
+| **D-16** | Visibility of the discovery documents | (a) **Make the repo private** before the first push (it can be made public later, e.g., at R0); (b) keep the repo public and push all docs; (c) keep the repo public but leave sensitive docs (02, 12, 22, 23, 25) out of it, in a private location | **(a)**. It protects the threat model and budget while the platform is being built; the MIT licence and README can stay |
+
+### 8.5 Still pending
+
+| ID | Item |
+|----|------|
+| D-16 | Repository visibility (above) |
+| G-03 | Git author identity |
+| P-04 | Execute the first commit + push once D-16 and G-03 are resolved |
+
+## 9. Iteration 6 — repository visibility (recorded 2026-11-27)
+
+| ID | Owner verdict (verbatim) | Status | Consequence |
+|----|--------------------------|--------|-------------|
+| D-16 | "repositorio público" | **Decided: option (b)**. The repository stays public and all discovery documents are pushed | Budget, costs, risks, ops arrangement and threat model become public. The threat model contains no secrets or exploit details (pre-push scan: no personal data or credentials found in `docs/`) |
+| G-03 | (not answered in words; identity configured on the machine as `cespinozamx`) | **Resolved** | The configured commit email is **not** a GitHub noreply address, so it will be public in commit history. Confirmation requested before pushing (G-04) |
+| G-04 | Push with the configured email, or switch to the GitHub noreply address first? | **Resolved: noreply address** (owner reconfigured `user.email` to the GitHub noreply address, then said "continúa") | Local commit author reset to the noreply identity before the first push; P-04 executed |
