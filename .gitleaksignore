@@ -1,0 +1,2 @@
+# gitleaks ignore list (ST-1.07, review M4). One finding fingerprint per line (commit:file:rule:line), added only after
+# review: a confirmed false positive, or a secret that was rotated and removed. Record each entry in the decision log.

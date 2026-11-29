@@ -1,4 +1,5 @@
-# PR pipeline (ST-1.07, doc 18 §6, NFR-SEC-02/06, T-10/T-12). Every job is a required check on `main` (branch protection).
+# PR pipeline (ST-1.07, doc 18 §6, NFR-SEC-02/06, T-10/T-12). Every job is meant to be a required check on `main`; the
+# branch ruleset that makes them blocking is a repository setting (docs/engineering/CI.md).
 # Actions are pinned by commit SHA (R-8); the workflow token can only read the repository.
 name: ci
 
@@ -14,7 +15,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Every commit on main keeps a completed result; superseded runs elsewhere are cancelled.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   DOTNET_NOLOGO: 'true'
@@ -54,13 +56,15 @@ jobs:
         shell: pwsh
         run: ./.github/scripts/Assert-Coverage.ps1 -ResultsDirectory coverage/dotnet
 
-      # NFR-SEC-06: no known vulnerable package, direct or transitive.
+      # NFR-SEC-06: no known vulnerable package, direct or transitive. Fails closed: if the advisory data cannot be
+      # loaded (NU1900, unreachable feed), the check fails instead of passing without an audit.
       - name: Vulnerable packages
         shell: pwsh
         run: |
           $report = dotnet list Alquimio.slnx package --vulnerable --include-transitive 2>&1 | Out-String
           Write-Host $report
           if ($LASTEXITCODE -ne 0 -or $report -match 'has the following vulnerable packages') { exit 1 }
+          if ($report -match 'NU1900|Unable to load the service index|error:') { Write-Host 'Advisory data unavailable'; exit 1 }
 
       - name: Upload coverage
         if: always()
@@ -121,14 +125,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # NFR-SEC-02 / T-10: the whole history is scanned (small repository); any finding, even a fake key, fails.
+      # NFR-SEC-02 / T-10: the full history of the commit under test (not other branches) is scanned; any finding, even
+      # a fake key, fails. A reviewed false positive or a rotated, removed secret goes into .gitleaksignore by fingerprint.
       - name: Install gitleaks 8.30.1 (checksum verified)
         run: |
           curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan
-        run: ./gitleaks git --redact --no-banner --exit-code 1 .
+        run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="HEAD" .
 
   iac:
     name: IaC lint and checks

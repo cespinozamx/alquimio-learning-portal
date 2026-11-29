@@ -17,8 +17,9 @@ export default defineConfig({
     // the Playwright E2E suite instead.
     coverage: {
       provider: 'v8',
-      include: ['src/i18n/**/*.ts', 'src/config/**/*.ts', 'src/components/theme/theme.ts'],
-      exclude: ['src/**/*.test.{ts,tsx}'],
+      // Every TypeScript module counts, so new server or BFF code is gated from its first line (review M3).
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.d.ts', 'src/app/**'],
       reporter: ['text', 'cobertura'],
       thresholds: { lines: 80 },
     },

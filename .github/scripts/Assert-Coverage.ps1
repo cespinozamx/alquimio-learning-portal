@@ -5,7 +5,8 @@
 .DESCRIPTION
   Merges every Cobertura report under -ResultsDirectory (one per test project, from coverlet.MTP, R-6): a line counts as
   covered if any test project hit it, a branch point by the best condition coverage any project reached. Only assemblies
-  named Alquimio.Modules.{Module}.Domain or .Application are gated; the summary lists each one.
+  named Alquimio.Modules.{Module}.Domain or .Application are gated, each one on its own, and every such project under
+  src/Modules must appear in the reports.
 
 .EXAMPLE
   dotnet test --project tests/Alquimio.IntegrationTests -- --coverlet --coverlet-output-format cobertura --results-directory coverage
@@ -16,7 +17,8 @@ param(
     [Parameter(Mandatory)] [string] $ResultsDirectory,
     [double] $LineThreshold = 80,
     [double] $BranchThreshold = 70,
-    [string] $GatedAssemblies = '^Alquimio\.Modules\.[^.]+\.(Domain|Application)$'
+    [string] $GatedAssemblies = '^Alquimio\.Modules\.[^.]+\.(Domain|Application)$',
+    [string] $RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,17 +64,28 @@ function Get-Percent($part, $whole) { if ($whole -eq 0) { 100 } else { [Math]::R
 
 $failed = $false
 $all = @($lines.Values)
+
+# Every Domain/Application project in the repository must appear in the reports: an assembly no test loads would
+# otherwise pass silently.
+$expected = @(Get-ChildItem (Join-Path $RepositoryRoot 'src/Modules') -Recurse -Filter '*.csproj' |
+    ForEach-Object { $_.BaseName } | Where-Object { $_ -match $GatedAssemblies } | Sort-Object -Unique)
+$reported = @($all | ForEach-Object { $_.Assembly } | Sort-Object -Unique)
+foreach ($missing in ($expected | Where-Object { $reported -notcontains $_ })) {
+    Write-Host "FAIL: $missing has no coverage data (no test loads it)" -ForegroundColor Red
+    $failed = $true
+}
+
+# The thresholds apply to each assembly, so a weak new module cannot hide behind a well-tested one.
 foreach ($group in ($all | Group-Object { $_.Assembly } | Sort-Object Name)) {
     $l = Get-Percent (@($group.Group | Where-Object { $_.Hit }).Count) $group.Count
     $b = Get-Percent (($group.Group | ForEach-Object { $_.Covered } | Measure-Object -Sum).Sum) (($group.Group | ForEach-Object { $_.Total } | Measure-Object -Sum).Sum)
     Write-Host ("{0,-45} lines {1,5} %   branches {2,5} %" -f $group.Name, $l, $b)
+    if ($l -lt $LineThreshold) { Write-Host "FAIL: $($group.Name) line coverage $l % < $LineThreshold %" -ForegroundColor Red; $failed = $true }
+    if ($b -lt $BranchThreshold) { Write-Host "FAIL: $($group.Name) branch coverage $b % < $BranchThreshold %" -ForegroundColor Red; $failed = $true }
 }
 
 $linePercent = Get-Percent (@($all | Where-Object { $_.Hit }).Count) $all.Count
 $branchPercent = Get-Percent (($all | ForEach-Object { $_.Covered } | Measure-Object -Sum).Sum) (($all | ForEach-Object { $_.Total } | Measure-Object -Sum).Sum)
 Write-Host ("{0,-45} lines {1,5} %   branches {2,5} %" -f 'TOTAL (Domain + Application)', $linePercent, $branchPercent)
-
-if ($linePercent -lt $LineThreshold) { Write-Host "FAIL: line coverage $linePercent % < $LineThreshold %" -ForegroundColor Red; $failed = $true }
-if ($branchPercent -lt $BranchThreshold) { Write-Host "FAIL: branch coverage $branchPercent % < $BranchThreshold %" -ForegroundColor Red; $failed = $true }
 if ($failed) { exit 1 }
 Write-Host 'Coverage gate passed.' -ForegroundColor Green
