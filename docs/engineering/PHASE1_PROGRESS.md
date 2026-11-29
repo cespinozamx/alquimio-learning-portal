@@ -269,3 +269,36 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 
 - Before the first real provisioning: approve changing D-26 (validate-only), create the Entra group for SQL administrators,
   and confirm Redis Basic C0 or Azure Managed Redis (M8).
+
+## Report 12 — 2026-11-28 (ST-1.07 closed)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.07 | PR pipeline | **Done** | `.github/workflows/ci.yml` (jobs: .NET, web, gitleaks, IaC, dependency review), `.github/dependabot.yml`, coverage gates (`.github/scripts/Assert-Coverage.ps1`, Vitest thresholds), `docs/engineering/CI.md`. Blocking on `main` needs the branch ruleset (owner setting, CI.md) |
+
+**Acceptance on GitHub Actions** (temporary branches, P-15, deleted afterwards):
+
+| Run | Commit | Result | Failing job / step |
+|---|---|---|---|
+| 46208628842 | `58ad5a3` feature | **success** | — (all jobs green) |
+| 46208667131 | `1d41fe9` failing test | **failure** | `.NET …` / Tests with coverage |
+| 46208671298 | `68d2cd7` fake secret | **failure** | `Secret scan (gitleaks)` / Scan |
+| 46208675661 | `160d61e` vulnerable package (System.Text.Json 8.0.0) | **failure** | `.NET …` / Restore (NuGet audit) |
+
+Each demo fails only the job that matches its fault. A first round (runs 46208245162, …248721, …252848) exposed a defect —
+gitleaks scanned every fetched branch, so the fake secret failed all three — fixed in `58ad5a3` (decision log §27.1).
+
+**Phase 1 progress:** ≈ **40 %** (≈ 22.4 of 56 engineer-days).
+
+| Step | Result |
+|---|---|
+| 1. Build | `dotnet build -c Release` 0 warnings; web lint, typecheck, format clean |
+| 2. Tests | `dotnet test` **166/166** (+18 Iam domain unit tests); Vitest 35 + 2; coverage: Iam.Domain 98 % lines / 94 % branches, Platform.Domain 100 %, web 92 %, API client 100 %. Gate mutations: a partial report (missing assembly) and the pre-existing gaps (48 %) both fail |
+| 3. Code review | `ecc:code-reviewer`: **APPROVE**; M1–M5 and L6 fixed (decision log §27.2) |
+| 4. Vulnerabilities | CI `dotnet list package --vulnerable`, `npm audit` and gitleaks green on GitHub (nuget.org/npm reachable there) |
+| 5. Documentation | `docs/engineering/CI.md` (new), `CLAUDE.md` commands, `DEPENDENCIES.md` (R-6, R-8 + versions), decision log §27 |
+
+### Pending (owner, GitHub web UI — `docs/engineering/CI.md` §Repository settings)
+
+- Branch ruleset on `main` with the five required checks, 1 approval, no force push, linear history.
+- Enable Dependabot alerts/security updates, secret scanning and push protection.

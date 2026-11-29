@@ -698,3 +698,52 @@ Assumptions (no owner question needed; flagged for review):
 | L13 — managed environment RG untagged | Known gap (platform-owned) |
 | L14 — versions grow without bound | **Fixed:** versions deleted after 90 days |
 | L15, L16 — outputs/secrets fine; AcrPull propagation race | Noted for ST-1.08 (retry the first pull) |
+
+## 27. Iteration 24 — ST-1.07 CI pipeline (recorded 2026-11-28)
+
+Owner instruction (verbatim): `continúa con ST-1.07`. Owner answers (verbatim, question dialog):
+
+```
+Approve R-6 and R-8 (Recommended)
+Temporary demo branches (Recommended)
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| R-6 | **Approved** | `coverlet.MTP` 10.1.1 and `@vitest/coverage-v8` 5.1.1 (coverage gates of doc 18 §3) |
+| R-8 | **Approved** | GitHub Actions pinned by commit SHA, gitleaks 8.30.1 (checksum verified), Dependabot |
+| P-15 | **Approved (one-off exception to P-10)** | Three temporary branches `ci-demo/failing-test`, `ci-demo/fake-secret`, `ci-demo/vulnerable-package` pushed to prove the CI blocks; deleted after the evidence is recorded (PHASE1_PROGRESS Report 12). The fake key is random, not a credential |
+
+Assumptions (flagged for review):
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-69 | One workflow, `ci.yml`, with five required checks (`.NET …`, `Web …`, `Secret scan (gitleaks)`, `IaC lint and checks`, `Dependency review`). It runs on PRs to `main` and on pushes to `main`, `feature/**` and `ci-demo/**` (the owner pushes feature branches without PRs, P-10) | Doc 18 §6, P-10 |
+| A-70 | The .NET coverage gate applies **per assembly** to `Alquimio.Modules.*.Domain` and `*.Application` (≥ 80 % lines, ≥ 70 % branches), merging the reports of all test projects; every such project must appear. The web gate covers every TypeScript module except Next pages (`src/app`) and type files (≥ 80 % lines); pages and components are covered by E2E | Doc 18 §3, review M2/M3 |
+| A-71 | Architecture tests run **without** coverage: instrumentation injects Coverlet's tracker, which the layer rules correctly report as a dependency | Found while building ST-1.07 |
+| A-72 | gitleaks scans the full history of the commit under test; reviewed exceptions go into `.gitleaksignore` by fingerprint and are recorded here. GitHub secret scanning + push protection (repository setting) complement it | NFR-SEC-02, T-10, review M4 |
+| A-73 | The vulnerable-package checks fail closed: NuGet audit in restore/build, `dotnet list package --vulnerable` (also fails when advisory data cannot be loaded), `npm audit --audit-level=high` (dev dependencies included) and, on PRs, `dependency-review-action` (high or critical) | NFR-SEC-06, review M1 |
+| A-74 | Not yet enforced by CI and tracked in their stories: authorization matrix (ST-1.17), pseudo-locale and axe-core (ST-1.26), what-if in CI (ST-1.08, needs OIDC). Branch protection and GitHub secret scanning are repository settings for the owner (`docs/engineering/CI.md`) | Doc 18 §6, review M5 |
+
+### 27.1 Findings while building ST-1.07
+
+| Finding | Action |
+|---|---|
+| The coverage gate found **real gaps**: Iam domain 48 % lines (ST-1.11 entities), web `page-metadata.ts`, `request.ts` and the API client wrapper untested | Tests added (characterization tests of existing code, written after it): Iam domain → 98 % lines / 94 % branches; web 92 %; API client 100 % |
+| Cobertura reports of different test projects use different source roots, so a naive merge under-counted coverage | `Assert-Coverage.ps1` keys lines by the path inside the assembly folder |
+| **The CI demo exposed a defect:** with `fetch-depth: 0` gitleaks scanned every fetched branch, so the fake secret on one demo branch failed every branch | Fixed: `--log-opts=HEAD`; verified locally (feature clean, demo branch caught) and on GitHub |
+| `*.env` files are git-ignored: the first fake-secret commit was empty | Demo file uses `.txt` (the ignore rule is a useful guard by itself) |
+
+### 27.2 Review findings (ecc:code-reviewer, verdict APPROVE)
+
+| Finding | Action |
+|---|---|
+| M1 — vulnerable check could pass if advisory data failed to load | **Fixed (A-73)** |
+| M2 — aggregate coverage could hide a weak module; a missing assembly passed | **Fixed (A-70)**; tested with a partial report (fails) |
+| M3 — narrow Vitest include lists | **Fixed (A-70)** |
+| M4 — one gitleaks finding blocks forever, no sanctioned suppression | **Fixed:** `.gitleaksignore`; scan scoped to the tested history |
+| M5 — header claimed checks were already required | **Fixed:** reworded; missing checks tracked (A-74) |
+| L6 — main runs cancelled by newer pushes; duplicate runs push + PR | **Fixed** for main; duplicates accepted while PRs are not used (P-10) |
+| L7, L8 — `as never` casts / identity mock in small tests | Accepted: smoke tests of thin wrappers; E2E covers the wiring |
+| L9 — Dependabot groups mix security and version updates | Noted; revisit when the first Dependabot PRs arrive |
+| L10 — npm audit and loop semantics | Confirmed correct (fail closed) |
