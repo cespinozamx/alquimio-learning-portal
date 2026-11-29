@@ -30,11 +30,15 @@ dotnet build Alquimio.slnx -c Release      # must pass with 0 warnings (warnings
 dotnet test --solution Alquimio.slnx       # Microsoft.Testing.Platform runner (global.json "test.runner"), xUnit v3
 dotnet list Alquimio.slnx package --vulnerable --include-transitive
 ```
+CI (`.github/workflows/ci.yml`) runs every check of doc 18 §6; how to run them locally and the required GitHub settings:
+`docs/engineering/CI.md`.
+
 Web (npm workspaces, from the root; see `apps/web/README.md`):
 
 ```bash
 npm install && npm run lint && npm run typecheck && npm run test && npm run format:check
 npm audit
+npm run test:coverage                      # web coverage gate (>= 80 % lines, ST-1.07)
 npm run generate -w @alquimio/api-client   # after refreshing the OpenAPI snapshot (ALQUIMIO_UPDATE_OPENAPI=1 dotnet test ...)
 ```
 

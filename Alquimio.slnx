@@ -24,6 +24,7 @@
     <Project Path="tests/Alquimio.ArchitectureTests/Alquimio.ArchitectureTests.csproj" />
     <Project Path="tests/Alquimio.BuildingBlocks.Tests/Alquimio.BuildingBlocks.Tests.csproj" />
     <Project Path="tests/Alquimio.IntegrationTests/Alquimio.IntegrationTests.csproj" />
+    <Project Path="tests/Alquimio.Modules.Iam.Tests/Alquimio.Modules.Iam.Tests.csproj" />
     <Project Path="tests/Fixtures/Alquimio.ArchitectureFixtures/Alquimio.ArchitectureFixtures.csproj" />
   </Folder>
   <Folder Name="/tests/Fixtures/" />

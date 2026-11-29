@@ -13,5 +13,14 @@ export default defineConfig({
     server: { deps: { inline: ['next-intl'] } },
     // The lint-rule tests load the full Next.js ESLint config; keep CI under load from flaking.
     testTimeout: 30_000,
+    // ST-1.07 gate (doc 18 §3): server logic, i18n and utilities >= 80 % lines. Pages and components are covered by
+    // the Playwright E2E suite instead.
+    coverage: {
+      provider: 'v8',
+      include: ['src/i18n/**/*.ts', 'src/config/**/*.ts', 'src/components/theme/theme.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}'],
+      reporter: ['text', 'cobertura'],
+      thresholds: { lines: 80 },
+    },
   },
 });

@@ -14,6 +14,7 @@
     <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Shouldly" />
+    <!-- No coverlet here: instrumented assemblies would show Coverlet's tracker as a layer dependency (ST-1.07). -->
   </ItemGroup>
 
   <ItemGroup>

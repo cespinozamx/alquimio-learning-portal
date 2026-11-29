@@ -175,6 +175,8 @@ _TeamCity*
 # Coverlet is a free, cross platform Code Coverage Tool
 coverage*.json
 coverage*.xml
+# Coverage reports (ST-1.07: vitest --coverage, coverlet --results-directory)
+coverage/
 coverage*.info
 
 # Visual Studio code coverage results

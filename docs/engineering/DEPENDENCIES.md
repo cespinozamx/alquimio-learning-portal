@@ -94,6 +94,21 @@ restored); `bicep restore` downloads them on engineering machines and in CI. Not
 **Alternative:** plain Bicep resources (no external modules). It needs no approval but deviates from ADR-010's "where
 available" and means more code to maintain.
 
+## Request R-6 — Test coverage tools (ST-1.07 coverage gates, doc 18 §3)
+
+| Package | Licence | Where | Why |
+|---|---|---|---|
+| `coverlet.MTP` (NuGet, test projects only) | MIT | `tests/*` | Line/branch coverage on Microsoft.Testing.Platform (xUnit v3), gate ≥ 80 % lines / ≥ 70 % branches on Domain + Application (doc 18 §3) |
+| `@vitest/coverage-v8` (npm, dev only) | MIT | `apps/web`, `packages/*` | Coverage of the web logic, gate ≥ 80 % lines (doc 18 §3) |
+
+## Request R-8 — CI building blocks (ST-1.07)
+
+| Item | Licence | Why |
+|---|---|---|
+| GitHub Actions `actions/checkout`, `actions/setup-dotnet`, `actions/setup-node`, `actions/upload-artifact`, `actions/dependency-review-action` | MIT (GitHub) | Standard CI steps; **pinned by commit SHA** (T-12). `dependency-review-action` blocks a PR that adds a package with a known vulnerability |
+| gitleaks CLI (release binary, checksum verified) | MIT | Secret scan of the PR's commits: a leaked (even fake) secret fails the check (NFR-SEC-02, T-10). GitHub secret scanning + push protection is enabled too (repository setting, no dependency) |
+| Dependabot (`.github/dependabot.yml`) | GitHub service | Weekly update PRs for NuGet, npm and Actions (NFR-SEC-06, doc 17 §8). Configuration only |
+
 ## Approval log
 
 | Request | Requested | Decision | Date |
@@ -105,6 +120,8 @@ available" and means more code to maintain.
 | Microsoft.Extensions.Logging.Abstractions 10.0.x (Application layer, D-24) | 2026-11-28 | **Approved** ("3b") | 2026-11-28 |
 | R-5 (`dotnet-ef` 10.0.15) | 2026-11-28 | **Approved** ("Aprobar R-5 (Recommended)") | 2026-11-28 |
 | R-7 (Azure Verified Modules) | 2026-11-28 | **Approved** ("Approve R-7 (Recommended)") | 2026-11-28 |
+| R-6 (coverlet.MTP, @vitest/coverage-v8) | 2026-11-28 | **Approved** ("Approve R-6 and R-8 (Recommended)") | 2026-11-28 |
+| R-8 (GitHub Actions pinned by SHA, gitleaks, Dependabot) | 2026-11-28 | **Approved** ("Approve R-6 and R-8 (Recommended)") | 2026-11-28 |
 
 ## Installation log
 
@@ -126,6 +143,10 @@ available" and means more code to maintain.
 | 2026-11-28 | ST-1.24 | next-intl (`apps/web`) | 4.15.3 | MIT | Version unchanged from R-3. Its transitive `@swc/core` postinstall stays blocked by npm 12 (not needed for build or tests) |
 | 2026-11-28 | ST-1.24 | @playwright/test (`apps/web`, dev) | 1.65.1 | Apache-2.0 | Version unchanged from R-3; Chromium 1255 downloaded by `playwright install chromium` (test-only). `npm audit`: 0 vulnerabilities |
 | 2026-11-28 | ST-1.04..06 | Azure Verified Modules (R-7), from `br/public:avm/res/…` | `managed-identity/user-assigned-identity` 0.6.0, `key-vault/vault` 0.15.0, `operational-insights/workspace` 0.16.2, `insights/component` 0.8.0, `storage/storage-account` 0.33.3, `app/managed-environment` 0.17.1, `app/container-app` 0.23.1, `container-registry/registry` 0.13.3, `sql/server` 0.23.2, `cache/redis` 0.18.1, `consumption/budget` 0.3.8 | MIT | Latest versions on the registry on 2026-11-28; `insights/action-group` (requested) is not used: the budget emails its contacts directly. AVM telemetry disabled in every call |
+| 2026-11-28 | ST-1.07 | coverlet.MTP (tests, R-6) | 10.1.1 | MIT | Coverage on Microsoft.Testing.Platform; not in the architecture tests (instrumentation would show as a layer dependency) |
+| 2026-11-28 | ST-1.07 | @vitest/coverage-v8 (`apps/web`, `packages/api-client`, dev, R-6) | 5.1.1 | MIT | Same version as vitest; installed through the upstream feed on the command only (P-07) |
+| 2026-11-28 | ST-1.07 | GitHub Actions (R-8), pinned by SHA | checkout v7.0.1, setup-dotnet v6.1.0, setup-node v7.1.0, upload-artifact v7.0.2, dependency-review-action v5.0.1 | MIT | SHAs in `.github/workflows/ci.yml`; Dependabot keeps them current |
+| 2026-11-28 | ST-1.07 | gitleaks CLI (R-8) | 8.30.1 | MIT | Downloaded in CI with a pinned SHA-256; local run over the full history: no leaks |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.

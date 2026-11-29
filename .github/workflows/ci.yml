@@ -1,0 +1,157 @@
+# PR pipeline (ST-1.07, doc 18 §6, NFR-SEC-02/06, T-10/T-12). Every job is a required check on `main` (branch protection).
+# Actions are pinned by commit SHA (R-8); the workflow token can only read the repository.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'feature/**', 'ci-demo/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  dotnet:
+    name: .NET build, tests, coverage, vulnerable packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Alquimio.slnx
+
+      # doc 18 §6.1: warnings are errors, and NuGet audit fails the build on a vulnerable package (transitive too).
+      - name: Build (Release, warnings as errors)
+        run: dotnet build Alquimio.slnx -c Release --no-restore
+
+      # doc 18 §6.3: run without coverage instrumentation, which would show up as a layer dependency.
+      - name: Architecture tests
+        run: dotnet test --project tests/Alquimio.ArchitectureTests -c Release --no-build
+
+      # doc 18 §6.2: unit, API (incl. the OpenAPI contract snapshot, §6.4) and SQL Server integration tests (Testcontainers).
+      - name: Tests with coverage
+        run: |
+          for project in Alquimio.BuildingBlocks.Tests Alquimio.Modules.Iam.Tests Alquimio.Api.Tests Alquimio.IntegrationTests; do
+            dotnet test --project "tests/$project" -c Release --no-build -- \
+              --coverlet --coverlet-output-format cobertura --results-directory "$GITHUB_WORKSPACE/coverage/dotnet"
+          done
+
+      - name: Coverage gate (Domain + Application >= 80 % lines, >= 70 % branches)
+        shell: pwsh
+        run: ./.github/scripts/Assert-Coverage.ps1 -ResultsDirectory coverage/dotnet
+
+      # NFR-SEC-06: no known vulnerable package, direct or transitive.
+      - name: Vulnerable packages
+        shell: pwsh
+        run: |
+          $report = dotnet list Alquimio.slnx package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Host $report
+          if ($LASTEXITCODE -ne 0 -or $report -match 'has the following vulnerable packages') { exit 1 }
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-dotnet
+          path: coverage/dotnet
+          retention-days: 14
+
+  web:
+    name: Web lint, types, tests, coverage, audit, E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # The lockfile holds no registry URLs (.npmrc); CI resolves from the public npm registry.
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Format
+        run: npm run format:check
+
+      # doc 18 §3/§6.2; includes the i18n catalog parity test (§6.5, pseudo-locale arrives with ST-1.26).
+      - name: Unit tests with coverage (>= 80 % lines)
+        run: npm run test:coverage
+
+      # NFR-SEC-06.
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+      - name: Install Chromium
+        run: npx -w @alquimio/web playwright install --with-deps chromium
+      - name: E2E (production build)
+        run: npm run test:e2e -w @alquimio/web
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: apps/web/test-results
+          retention-days: 7
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # NFR-SEC-02 / T-10: the whole history is scanned (small repository); any finding, even a fake key, fails.
+      - name: Install gitleaks 8.30.1 (checksum verified)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan
+        run: ./gitleaks git --redact --no-banner --exit-code 1 .
+
+  iac:
+    name: IaC lint and checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Bicep
+        run: |
+          az bicep install
+          echo "$HOME/.azure/bin" >> "$GITHUB_PATH"
+      # doc 18 §6.8: lint + secret scan of infra/. what-if needs the OIDC sign-in of ST-1.08; until then it runs locally.
+      - name: Validate infrastructure (offline)
+        shell: pwsh
+        run: ./infra/scripts/Test-Infrastructure.ps1 -SkipWhatIf
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # T-12 / NFR-SEC-06: a PR that adds a package with a known high or critical vulnerability is blocked.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
