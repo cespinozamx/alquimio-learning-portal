@@ -72,6 +72,28 @@
 |---|---|---|---|---|
 | dotnet-ef (local tool, `dotnet-tools.json` at the repository root) | 10.0.15 | MIT | ST-1.11 | `migrations add` per module and `migrations bundle` (doc 17: the migration job runs a bundle before the new revision takes traffic). Engineers and CI only; never shipped |
 
+## Request R-7 — Azure Verified Modules for Bicep (ST-1.04..06)
+
+ADR-010 (Accepted) says "Bicep with Azure Verified Modules where available"; the modules themselves are external code, so
+they are requested here. Source: the public Bicep registry (`br/public:avm/res/...`, served from `mcr.microsoft.com`),
+maintained by Microsoft, licence MIT. Each module is pinned to an exact version (recorded in the installation log when first
+restored); `bicep restore` downloads them on engineering machines and in CI. Nothing is deployed (D-26: validate only).
+
+| Module (`avm/res/...`) | Story | Use |
+|---|---|---|
+| `managed-identity/user-assigned-identity` | ST-1.04 | Identities for web, api, worker and the migration job |
+| `key-vault/vault` | ST-1.04 | RBAC mode, purge protection, soft delete |
+| `operational-insights/workspace`, `insights/component` | ST-1.04 | Log Analytics + Application Insights |
+| `storage/storage-account` | ST-1.04 | Blob soft delete, versioning |
+| `app/managed-environment`, `app/container-app` | ST-1.05 | Container Apps environment and web/api/worker |
+| `container-registry/registry` | ST-1.05 | Image registry for ST-1.08 (pulled by managed identity) |
+| `sql/server` | ST-1.05 | Entra-only auth, serverless database, auto-pause per environment |
+| `cache/redis` | ST-1.05 | Sessions (ADR-014) and Next cache (ADR-013) |
+| `consumption/budget`, `insights/action-group` | ST-1.06 | $250 / $500 / $1,000 alerts to the owner |
+
+**Alternative:** plain Bicep resources (no external modules). It needs no approval but deviates from ADR-010's "where
+available" and means more code to maintain.
+
 ## Approval log
 
 | Request | Requested | Decision | Date |
@@ -82,6 +104,7 @@
 | R-4 | 2026-11-27 | **Approved** ("R-1, R-2, R-3 y R-4: APPROVED") | 2026-11-28 |
 | Microsoft.Extensions.Logging.Abstractions 10.0.x (Application layer, D-24) | 2026-11-28 | **Approved** ("3b") | 2026-11-28 |
 | R-5 (`dotnet-ef` 10.0.15) | 2026-11-28 | **Approved** ("Aprobar R-5 (Recommended)") | 2026-11-28 |
+| R-7 (Azure Verified Modules) | 2026-11-28 | **Approved** ("Approve R-7 (Recommended)") | 2026-11-28 |
 
 ## Installation log
 
@@ -102,6 +125,7 @@
 | 2026-11-28 | ST-1.11 | dotnet-ef (local tool) | 10.0.15 | MIT | R-5. `dotnet tool restore` installs it. The .NET 10 SDK writes the manifest to `dotnet-tools.json` at the root, not `.config/` |
 | 2026-11-28 | ST-1.24 | next-intl (`apps/web`) | 4.15.3 | MIT | Version unchanged from R-3. Its transitive `@swc/core` postinstall stays blocked by npm 12 (not needed for build or tests) |
 | 2026-11-28 | ST-1.24 | @playwright/test (`apps/web`, dev) | 1.65.1 | Apache-2.0 | Version unchanged from R-3; Chromium 1255 downloaded by `playwright install chromium` (test-only). `npm audit`: 0 vulnerabilities |
+| 2026-11-28 | ST-1.04..06 | Azure Verified Modules (R-7), from `br/public:avm/res/…` | `managed-identity/user-assigned-identity` 0.6.0, `key-vault/vault` 0.15.0, `operational-insights/workspace` 0.16.2, `insights/component` 0.8.0, `storage/storage-account` 0.33.3, `app/managed-environment` 0.17.1, `app/container-app` 0.23.1, `container-registry/registry` 0.13.3, `sql/server` 0.23.2, `cache/redis` 0.18.1, `consumption/budget` 0.3.8 | MIT | Latest versions on the registry on 2026-11-28; `insights/action-group` (requested) is not used: the budget emails its contacts directly. AVM telemetry disabled in every call |
 
 **Finding (ST-1.02): xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP).** The .NET 10 SDK no longer runs MTP projects through
 VSTest, so `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }` and the command is `dotnet test --solution Alquimio.slnx`.

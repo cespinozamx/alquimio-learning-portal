@@ -626,3 +626,75 @@ No owner question was needed; these assumptions follow ADR-016 and doc 10 and ar
 | L1 — `OUTPUT` without `INTO` breaks if a trigger is added | Comment in `OutboxClaims`; the table must stay trigger-free |
 | L2, L4, L5 — no cross-message ordering guarantee; DI and architecture rules correct; worker test timing generous | Noted; no change |
 | L3 — handler authors must keep PII out of exception messages | Documented in the worker README |
+
+## 25. Iteration 22 — Auth0 tenant and DNS (recorded 2026-11-28)
+
+Owner answer (verbatim):
+
+```
+dominio del tenant: alquimio-dev.us.auth0.com, DNS es: alquimio.net, correo: DMARC
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| P-12 | **Received** | Auth0 development tenant `alquimio-dev.us.auth0.com` (US region, plan per D-17). Unblocks ST-1.14 (dev tenant) and the SP-1 items that need a real tenant. Staging and prod tenants come later |
+| P-13 | **Clarification requested** | "DNS es: alquimio.net": the domain is confirmed, but the DNS **provider** (where records are created) is not stated yet. Needed for `login.alquimio.net` (ST-1.14) and the email records (ST-1.22) |
+| P-14 | **Clarification requested** | "correo: DMARC": either a DMARC record already exists for `alquimio.net`, or the email setup should cover DMARC (ST-1.22 already requires SPF, DKIM and DMARC). To confirm |
+| — | Next story | Not chosen yet (options (a) ST-1.04..06, (b) ST-1.07, (c) ST-1.26) |
+
+Follow-up answer (verbatim):
+
+```
+DNS: GoDaddy (ns27.domaincontrol.com), De acuerdo con lo que indicas en ST-1.22 (si necesitas algo más indícame), y con la siguiente historia continúa con la opción (a)
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| P-13 | **Answered** | DNS for `alquimio.net` is managed at **GoDaddy** (`ns27.domaincontrol.com`). Records are created by the owner from exact lists that each story provides; no credentials are shared |
+| P-14 | **Answered** | No existing DMARC is assumed: ST-1.22 creates SPF, DKIM and DMARC as planned |
+| D-30 | **Approved: (a)** | Next stories ST-1.04..ST-1.06 (Bicep + azd), validate-only (D-26) |
+
+## 26. Iteration 23 — ST-1.04..06 infrastructure (recorded 2026-11-28)
+
+Owner answer (verbatim, question dialog):
+
+```
+Approve R-7 (Recommended)
+```
+
+| ID | Status | Interpretation / consequence |
+|----|--------|------------------------------|
+| R-7 | **Approved** | Azure Verified Modules pinned to exact versions (`docs/engineering/DEPENDENCIES.md` installation log) |
+
+Assumptions (no owner question needed; flagged for review):
+
+| ID | Assumption | Basis |
+|----|-----------|-------|
+| A-60 | One `main.bicepparam` for all environments, with per-environment settings in `main.bicep` selected by `AZURE_ENV_NAME` (azd reads a single parameter file), instead of `main.{dev,staging,prod}.bicepparam` (doc 17 §3 sketch). Modules are grouped `core` / `apps` / `budget` because the AVM modules replace the per-service files of the sketch | ADR-010 (azd), doc 17 §3 |
+| A-61 | AVM production defaults are overridden for the MVP budget: Basic registry and Redis C0, standard Key Vault, no zone redundancy, 0–1 replicas outside prod, 30-day logs with a 1 GB/day cap outside prod, AVM telemetry off | Doc 23, NFR-COST-01 |
+| A-62 | Dev SQL uses the Azure SQL **free offer** (pauses when the monthly free limit is used); the dev worker is **on demand** (0 replicas) because a polling worker keeps serverless SQL awake (review M3); staging runs it on working days 08:00–20:00 Mexico City (est. ≈ USD 70/month of SQL compute); prod always on | ADR-006, ADR-016 note, review M3 |
+| A-63 | No VNet in the MVP: Key Vault, Storage, SQL and Redis keep public endpoints, compensated by Entra/RBAC-only access, no keys (Storage shared keys, Redis access keys and App Insights local auth disabled), TLS 1.2 and audit logs to Log Analytics; SQL allows the "Azure services" firewall rule. Exit: VNet + private endpoints in Phase 4 with Front Door | Doc 12, D-15, review L11/L12 |
+| A-64 | Least privilege per identity: Key Vault Secrets User for api and worker only; Monitoring Metrics Publisher for web, api, worker; Blob Data Contributor on the `media` container for api and worker; AcrPull for all four (migrate runs from the API image); Redis Data Contributor for web only | Doc 12 §1, review M4 |
+| A-65 | Globally unique names end in `take(uniqueString(subscription, environment), 5)` (Key Vault purge protection reserves a name for 90 days) | Review M6 |
+| A-66 | One monthly subscription budget of USD 1,000 with actual-cost alerts at 25/50/100 % (USD 250/500/1,000), emailed to `ALQUIMIO_BUDGET_EMAILS` (the same value in every azd environment, so redeploys do not flap); email only, no spending cap | ST-1.06, Q-12 |
+| A-67 | The `owner` tag holds a role (`product-owner`), never a person's name or email (public repository) | NFR-COST-02, ADR-019 |
+| A-68 | ST-1.04..06 are **done at validate level** (D-26): lint, secret scan, what-if for dev/staging/prod and `azd provision --preview` pass; "`azd provision` creates dev" and "alerts reach the owner" are verified at the first real provisioning, which needs the owner's approval | D-26 |
+
+### 26.1 Review findings (ecc:security-reviewer, verdict REQUEST CHANGES → fixed)
+
+| Finding | Action |
+|---|---|
+| H1 — placeholder image listens on 80, ingress targeted 8080/3000 | **Fixed:** placeholder port 80 until ST-1.08 sets the real ports and probes |
+| H2 — no database users, no migrate job; Group/Application admin mislabelled | **Partly fixed:** admin type passes through or fails; migrate gets AcrPull. DB users, `alquimio_app` membership and the membership check are **ST-1.08** (migration job); adding `migrate` to the admin group is an owner Entra step (documented) |
+| M3 — dev worker keeps SQL awake and exhausts the free offer | **Fixed (A-62)** |
+| M4 — RBAC broader than needed | **Fixed (A-64)** |
+| M5 — no audit/diagnostics | **Fixed:** Key Vault, blob and Redis diagnostics and SQL auditing to Log Analytics. Defender for SQL (≈ USD 15/month per server) left to the Phase 1 gate (ST-1.29) |
+| M6 — global names without suffix | **Fixed (A-65)** |
+| M7 — no probes | **To ST-1.08** (needs the real images) |
+| M8 — Redis Basic on a retirement path; sessions lost with the cache | **Open risk:** confirm Basic C0 creation (or move to Azure Managed Redis) before the first real provision; session loss documented |
+| M9 — harness could pass falsely, missing checks | **Fixed:** worker/app existence, budget thresholds, Redis, registry admin, SQL firewall, Storage TLS/public access, prod replicas; `-SkipWhatIf` warns it is partial; mutations fail the new checks. Role-assignment principals are unresolved in what-if, so least privilege is reviewed in code |
+| L10 — fixed budget start date; flapping emails | Start date fixed on purpose (stable redeploys); same emails in every environment (A-66) |
+| L11, L12 — public endpoints | Accepted (A-63) |
+| L13 — managed environment RG untagged | Known gap (platform-owned) |
+| L14 — versions grow without bound | **Fixed:** versions deleted after 90 days |
+| L15, L16 — outputs/secrets fine; AcrPull propagation race | Noted for ST-1.08 (retry the first pull) |

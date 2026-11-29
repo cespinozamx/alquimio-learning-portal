@@ -246,3 +246,26 @@ D-21 (generated TS client), A-21 (Key Vault readiness), A-22 (BFF forwards clien
 | 3. Code review | `ecc:csharp-reviewer`: **REQUEST CHANGES** → H1, H2, M1–M5 fixed, L1/L3 documented (decision log §24.1) |
 | 4. Vulnerabilities | No new packages. `dotnet list package --vulnerable` could not complete: the corporate feed timed out / closed the connection (retry pending) |
 | 5. Documentation | `src/Alquimio.Worker/README.md` (new), READMEs of BuildingBlocks, BuildingBlocks.Persistence, Platform, Iam; `CLAUDE.md` layout; decision log §23 (D-29) and §24 (A-52..A-59) |
+
+## Report 11 — 2026-11-28 (ST-1.04..06 closed at validate level)
+
+| ID | Story | Status | Evidence |
+|----|-------|--------|----------|
+| ST-1.04 | Core resources | **Done — validate only (A-68)** | `infra/modules/core.bicep`: 4 identities, Key Vault (RBAC, purge protection, audit), Log Analytics + App Insights (Entra-only ingestion), Storage (no shared keys, soft delete, versioning, 90-day version expiry) |
+| ST-1.05 | Apps & data | **Done — validate only** | `infra/modules/apps.bicep`: registry, Container Apps environment, web (public) / api (internal) / worker (no ingress), SQL serverless Entra-only (auto-pause 60 min dev/staging, off in prod; free offer in dev), Redis C0 Entra-only |
+| ST-1.06 | Budget & tags | **Done — validate only** | `infra/modules/budget.bicep` (USD 1,000/month, alerts 25/50/100 %); every billable resource tagged `env`, `module`, `owner`, `costCenter` (asserted) |
+
+**Phase 1 progress:** ≈ **36 %** (≈ 20.4 of 56 engineer-days; ST-1.04..06 counted at 80 % until the first real provisioning).
+
+| Step | Result |
+|---|---|
+| 1. Build | `bicep lint` clean with security rules as errors (`infra/bicepconfig.json`) |
+| 2. Tests | `pwsh infra/scripts/Test-Infrastructure.ps1`: lint, secret scan, what-if for **dev, staging and prod** with assertions → pass; `azd provision --preview` (dev) → 12 resources, nothing applied. Mutations: a SQL login in the sources, an external API ingress, a missing `owner` tag, Redis access keys and wrong budget thresholds each fail the harness |
+| 3. Code review | `ecc:security-reviewer`: **REQUEST CHANGES** → H1, M3–M6, M9, L14 fixed; H2 partly (rest in ST-1.08); M7 → ST-1.08; M8 open risk (decision log §26.1) |
+| 4. Vulnerabilities | Azure Verified Modules pinned (R-7). .NET/npm unchanged |
+| 5. Documentation | `infra/README.md` (new), `docs/engineering/DEPENDENCIES.md` (R-7 + versions), decision log §25 (P-12..P-14, D-30) and §26 (A-60..A-68) |
+
+### Pending (owner)
+
+- Before the first real provisioning: approve changing D-26 (validate-only), create the Entra group for SQL administrators,
+  and confirm Redis Basic C0 or Azure Managed Redis (M8).

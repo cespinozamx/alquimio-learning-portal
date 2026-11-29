@@ -1,0 +1,8 @@
+# Azure Developer CLI project (ADR-010, doc 17 §3). Environments: `azd env new dev|staging|prod`.
+# ST-1.04..06 define the infrastructure only; services (web, api, worker images) are added with the delivery pipeline (ST-1.08).
+# Scope today is validate-only (D-26): `azd provision --preview`, never `azd provision` / `azd up` without owner approval.
+name: alquimio-learning-platform
+infra:
+  provider: bicep
+  path: infra
+  module: main
